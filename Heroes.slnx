@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Heroes.Core/Heroes.Core.csproj" />
+    <Project Path="src/Heroes.Mcp/Heroes.Mcp.csproj" />
+    <Project Path="src/Heroes.Web/Heroes.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Heroes.Core.Tests/Heroes.Core.Tests.csproj" />
+    <Project Path="tests/Heroes.E2E/Heroes.E2E.csproj" />
+    <Project Path="tests/Heroes.Mcp.Tests/Heroes.Mcp.Tests.csproj" />
+    <Project Path="tests/Heroes.Web.Tests/Heroes.Web.Tests.csproj" />
+  </Folder>
+</Solution>
