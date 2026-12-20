@@ -1,0 +1,2636 @@
+{
+  "request": {
+    "path": "/api/<TOKEN>/search/-",
+    "purpose": "Sweep letter search '-'"
+  },
+  "status": 200,
+  "duration_ms": 1276,
+  "headers": {
+    "Date": "Sun, 20 Dec 2026 16:05:59 GMT",
+    "Content-Type": "application/json",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "x-powered-by": "PHP/7.2.34",
+    "access-control-allow-origin": "*",
+    "access-control-allow-credentials": "false",
+    "access-control-allow-methods": "GET",
+    "access-control-allow-headers": "Origin, X-Requested-With, Content-Type, Accept",
+    "access-control-max-age": "86400",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "vary": "Accept-Encoding",
+    "Server": "cloudflare",
+    "platform": "hostinger",
+    "panel": "hpanel",
+    "content-security-policy": "upgrade-insecure-requests",
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "x-turbo-charged-by": "LiteSpeed",
+    "cf-cache-status": "DYNAMIC",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=pDP1F6JDkCUA9lfvszJNv9Hn%2Ffu%2BzkfAVYvsNx7ndT81JThxmkSsR3vlw3unFN1QbkPyyd59mBjro%2B%2BungarX2JWCqtVbLXeUp2CgBhs7vINjlDSwQdWGTTh%2Fj5Z83QYy1aFlEE8EA%3D%3D\"}]}",
+    "CF-RAY": "a6cfe443f8c808e2-LHR"
+  },
+  "rate_limit_headers": {},
+  "transport_error": null,
+  "body": {
+    "response": "success",
+    "results-for": "-",
+    "results": [
+      {
+        "id": "1",
+        "name": "A-Bomb",
+        "powerstats": {
+          "intelligence": "38",
+          "strength": "100",
+          "speed": "17",
+          "durability": "80",
+          "power": "24",
+          "combat": "64"
+        },
+        "biography": {
+          "full-name": "Richard Milhouse Jones",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Rick Jones"
+          ],
+          "place-of-birth": "Scarsdale, Arizona",
+          "first-appearance": "Hulk Vol 2 #2 (April, 2008) (as A-Bomb)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "6'8",
+            "203 cm"
+          ],
+          "weight": [
+            "980 lb",
+            "441 kg"
+          ],
+          "eye-color": "Yellow",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "Musician, adventurer, author; formerly talk show host",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Hulk Family; Excelsior (sponsor), Avengers (honorary member); formerly partner of the Hulk, Captain America and Captain Marvel; Teen Brigade; ally of Rom",
+          "relatives": "Marlo Chandler-Jones (wife); Polly (aunt); Mrs. Chandler (mother-in-law); Keith Chandler, Ray Chandler, three unidentified others (brothers-in-law); unidentified father (deceased); Jackie Shorr (alleged mother; unconfirmed)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10060.jpg"
+        }
+      },
+      {
+        "id": "12",
+        "name": "Air-Walker",
+        "powerstats": {
+          "intelligence": "50",
+          "strength": "85",
+          "speed": "100",
+          "durability": "85",
+          "power": "100",
+          "combat": "40"
+        },
+        "biography": {
+          "full-name": "Gabriel Lan",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "Xandar, a planet in the Tranta system, Andromeda galaxy",
+          "first-appearance": "Fantastic Four #120",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "6'2",
+            "188 cm"
+          ],
+          "weight": [
+            "240 lb",
+            "108 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "White"
+        },
+        "work": {
+          "occupation": "Former starship captain, Herald of Galactus",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Former member of Nova Corps, Heralds of Galactus",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1358.jpg"
+        }
+      },
+      {
+        "id": "30",
+        "name": "Ant-Man",
+        "powerstats": {
+          "intelligence": "100",
+          "strength": "18",
+          "speed": "23",
+          "durability": "28",
+          "power": "32",
+          "combat": "32"
+        },
+        "biography": {
+          "full-name": "Hank Pym",
+          "alter-egos": "Giant-Man, Goliath, Wasp II, Yellowjacket",
+          "aliases": [
+            "Hank Pym",
+            "Doctor Pym",
+            "Ant-Man",
+            "Goliath",
+            "Yellowjacket",
+            "Wasp",
+            "Earth's Scientist Supreme"
+          ],
+          "place-of-birth": "Elmsford, New York",
+          "first-appearance": "Tales to Astonish #27 (January, 1962) (as Hank Pym)  Tales to Astonish #35 (September, 1962) (as Ant-Man)",
+          "publisher": "Giant-Man",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "6'11",
+            "211 cm"
+          ],
+          "weight": [
+            "270 lb",
+            "122 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Adventurer, Biochemist, former manager of Avengers Compound",
+          "base": "Avengers Compound, Los Angeles; formerly Infinite Avengers Mansion; Captive aboard a Skrull ship; Avengers Mansion, New York City, New York"
+        },
+        "connections": {
+          "group-affiliation": "Avengers Academy, Secret Avengers; formerly Mighty Avengers, Avengers (founding member), Defenders, Future Iron Man's Team",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/857.jpg"
+        }
+      },
+      {
+        "id": "31",
+        "name": "Ant-Man II",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "18",
+          "speed": "17",
+          "durability": "40",
+          "power": "53",
+          "combat": "30"
+        },
+        "biography": {
+          "full-name": "Scott Lang",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Myrmidon",
+            "Scott Edward Harris Lang"
+          ],
+          "place-of-birth": "Coral Gables, Florida",
+          "first-appearance": "Avengers Vol 1 #181 (March, 1979)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "6'0",
+            "183 cm"
+          ],
+          "weight": [
+            "190 lb",
+            "86 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Electronics Technician,",
+          "base": "South Beach, Miami, Florida; formerly Farmingdale, Long Island, New York"
+        },
+        "connections": {
+          "group-affiliation": "Ant-Man Security Solutions; formerly Future Foundation (leader), Fantastic Four (leader), Defenders, Avengers, Heroes For Hire, Stark Industries",
+          "relatives": "Cassandra Eleanor Lang (daughter), Ruth (sister), Carl (brother-in-law), Peggy Rae (ex-wife)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/166.jpg"
+        }
+      },
+      {
+        "id": "32",
+        "name": "Anti-Monitor",
+        "powerstats": {
+          "intelligence": "88",
+          "strength": "100",
+          "speed": "50",
+          "durability": "100",
+          "power": "100",
+          "combat": "90"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Monitor",
+            "Mobius"
+          ],
+          "place-of-birth": "Moon of Qward",
+          "first-appearance": "Crisis on Infinite Earths #4",
+          "publisher": "DC Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "God / Eternal",
+          "height": [
+            "200",
+            "61.0 meters"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "Yellow",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "Qward, Antimatter Universe"
+        },
+        "connections": {
+          "group-affiliation": "Sinestro Corps, Weaponers of Qward, Thunderers of Qward, Shadow Demons",
+          "relatives": "Monitor (\"brother\"), The Monitors"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1292.jpg"
+        }
+      },
+      {
+        "id": "33",
+        "name": "Anti-Spawn",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "58",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Jason Wynn",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Redeemer"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Spawn #16",
+          "publisher": "Image Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1071.jpg"
+        }
+      },
+      {
+        "id": "34",
+        "name": "Anti-Venom",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "60",
+          "speed": "65",
+          "durability": "90",
+          "power": "96",
+          "combat": "84"
+        },
+        "biography": {
+          "full-name": "Eddie Brock",
+          "alter-egos": "Toxin, Venom",
+          "aliases": [
+            "Eddie",
+            "Edwin Brock",
+            "Venom",
+            "Lethal Protector",
+            "White Venom",
+            "998th"
+          ],
+          "place-of-birth": "San Francisco, California",
+          "first-appearance": "Amazing Spider-Man #569 (as Anti-Venom)",
+          "publisher": "Toxin",
+          "alignment": "-"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Symbiote",
+          "height": [
+            "7'6",
+            "229 cm"
+          ],
+          "weight": [
+            "795 lb",
+            "358 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Vigilante; former journalist for the Daily Globe",
+          "base": "New York, New York"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "Carl Brock (father, estranged), Janine Brock (mother, deceased), Mary Brock (sister), Ann Weying (ex-wife, deceased), Symbiotes' relatives: Toxin Symbiote (current symbiote, former grandson), Venom Symbiote (former symbiote, grandfather, former brother), Agony, Phage, Riot, Lasher (uncles, former sons), Scorn (sister, former niece), Carnage (father, former son), Scream (aunt, former daughter, deceased), Hybrid (uncle, former son, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1485.jpg"
+        }
+      },
+      {
+        "id": "88",
+        "name": "Bird-Brain",
+        "powerstats": {
+          "intelligence": "25",
+          "strength": "10",
+          "speed": "35",
+          "durability": "28",
+          "power": "21",
+          "combat": "42"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Bird-Boy"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "The New Mutants #56 (October, 1987)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "-",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "New Mutants, Ani-Mate",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/240.jpg"
+        }
+      },
+      {
+        "id": "89",
+        "name": "Bird-Man",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Henry Hawk",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Daredevil #10 (October, 1965)",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Ani-Men",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1503.jpg"
+        }
+      },
+      {
+        "id": "90",
+        "name": "Bird-Man II",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Achille DiBacco",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "The Bar with No Name, Medina County, Ohio",
+          "first-appearance": "Daredevil #157 (March, 1979)",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Ani-Men",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1504.jpg"
+        }
+      },
+      {
+        "id": "130",
+        "name": "Boom-Boom",
+        "powerstats": {
+          "intelligence": "38",
+          "strength": "10",
+          "speed": "12",
+          "durability": "42",
+          "power": "57",
+          "combat": "64"
+        },
+        "biography": {
+          "full-name": "Tabitha Smith",
+          "alter-egos": "Meltdown",
+          "aliases": [
+            "Time Bomb",
+            "Boomer",
+            "Meltdown",
+            "Tabby",
+            "Firecracker",
+            "Mutate #35",
+            "Nancy Forrester"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Secret Wars II #5",
+          "publisher": "Meltdown",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Mutant",
+          "height": [
+            "5'5",
+            "165 cm"
+          ],
+          "weight": [
+            "122 lb",
+            "55 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Adventurer, former student, thief",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Formerly Utopians, X-Men (New Charles Xavier School member), X-Force, X-Men, Nextwave, The Underground, Genoshan Mutates, New Mutants, X-Terminators (founding member), X-Factor (trainee), Fallen Angels, Beyonder (associate)",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/400.jpg"
+        }
+      },
+      {
+        "id": "155",
+        "name": "Captain Mar-vell",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "80",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Mar-Vell",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Captain Marvel",
+            "Dr. Walter Lawson"
+          ],
+          "place-of-birth": "The city of Rad-Nam on the planet Kree-Lar in the Kree Galaxy (Greater Magellanic Cloud)",
+          "first-appearance": "MARVEL SUPERHEROES #18",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "6'2'",
+            "188 cm"
+          ],
+          "weight": [
+            "240 lb",
+            "108 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Captain in the Kree space fleet, later adventurer, later \"Protector of the Universe\"",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Avengers",
+          "relatives": "Mar-Vell (father-deceased), Elysius (mother-deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/654.jpg"
+        }
+      },
+      {
+        "id": "193",
+        "name": "Cy-Gor",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "96",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Image Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1075.jpg"
+        }
+      },
+      {
+        "id": "244",
+        "name": "ERG-1",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "DC Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1187.jpg"
+        }
+      },
+      {
+        "id": "282",
+        "name": "Giant-Man",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "78",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Hank Pym",
+          "alter-egos": "Ant-Man, Goliath, Wasp II, Yellowjacket",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Ant-Man",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/858.jpg"
+        }
+      },
+      {
+        "id": "283",
+        "name": "Giant-Man II",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/343.jpg"
+        }
+      },
+      {
+        "id": "327",
+        "name": "Hit-Girl",
+        "powerstats": {
+          "intelligence": "56",
+          "strength": "7",
+          "speed": "29",
+          "durability": "20",
+          "power": "27",
+          "combat": "65"
+        },
+        "biography": {
+          "full-name": "Mindy McCready",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Hit Girl",
+            "Hitgirl"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Icon Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1336.jpg"
+        }
+      },
+      {
+        "id": "337",
+        "name": "Hydro-Man",
+        "powerstats": {
+          "intelligence": "38",
+          "strength": "13",
+          "speed": "25",
+          "durability": "80",
+          "power": "66",
+          "combat": "50"
+        },
+        "biography": {
+          "full-name": "Morris Bench",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Morrie"
+          ],
+          "place-of-birth": "Bronx, New York",
+          "first-appearance": "Amazing Spider-Man #212 (January, 1981)",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "6'2",
+            "188 cm"
+          ],
+          "weight": [
+            "265 lb",
+            "119 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "Professional Criminal; former crewman of cargo ship",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Member of the Masters of Evil; formerly Sinister Syndicate; Frightful Four, Sinister Six, Sinister Twelve",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1451.jpg"
+        }
+      },
+      {
+        "id": "351",
+        "name": "Jack-Jack",
+        "powerstats": {
+          "intelligence": "6",
+          "strength": "34",
+          "speed": "67",
+          "durability": "80",
+          "power": "100",
+          "combat": "6"
+        },
+        "biography": {
+          "full-name": "Jack-Jack Parr",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "The Incredibles (Movie, 2004)",
+          "publisher": "Dark Horse Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "2'4",
+            "71 cm"
+          ],
+          "weight": [
+            "30 lb",
+            "14 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Incredible Family (genetic member), National Supers Agency (ties), Edna Mode (receives costumes and gadgets from her), Frozone (long-time friend)",
+          "relatives": "Robert Parr(Mr Incredible, father), Helen Parr (Elastigirl, mother), Violet Parr(Violet, sister), Dashiell Parr (Dash, brother)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/871.jpg"
+        }
+      },
+      {
+        "id": "357",
+        "name": "Jean-Luc Picard",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "10",
+          "speed": "17",
+          "durability": "30",
+          "power": "26",
+          "combat": "65"
+        },
+        "biography": {
+          "full-name": "Jean-Luc Picard",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Locutus"
+          ],
+          "place-of-birth": "La Barre, France, Earth",
+          "first-appearance": "Star Trek: The Next Generation (1987)",
+          "publisher": "Star Trek",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "Commanding officer USS Enterprise (NCC-1701-E)",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "Maurice Picard (father), Yvette Picard (mother), Robert Picard (brother), Shinzon (clone)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10567.jpg"
+        }
+      },
+      {
+        "id": "378",
+        "name": "K-2SO",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Kaytoo Esso",
+            "Kay-Tuesso"
+          ],
+          "place-of-birth": "Galactic Empire",
+          "first-appearance": "Rogue One: A Star Wars Story (2016)",
+          "publisher": "George Lucas",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Android",
+          "height": [
+            "7'0",
+            "213 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "White",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10643.jpg"
+        }
+      },
+      {
+        "id": "383",
+        "name": "Kick-Ass",
+        "powerstats": {
+          "intelligence": "38",
+          "strength": "10",
+          "speed": "23",
+          "durability": "35",
+          "power": "22",
+          "combat": "56"
+        },
+        "biography": {
+          "full-name": "Dave Lizewski",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Kickass"
+          ],
+          "place-of-birth": "New York City",
+          "first-appearance": "Kick Ass #1",
+          "publisher": "Icon Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Student",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "Mother (unnamed, deceased), Father (unnamed)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1158.jpg"
+        }
+      },
+      {
+        "id": "393",
+        "name": "Kool-Aid Man",
+        "powerstats": {
+          "intelligence": "25",
+          "strength": "18",
+          "speed": "8",
+          "durability": "10",
+          "power": "9",
+          "combat": "14"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Pitcher Man"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "As Pitcher-Man in 1954",
+          "publisher": "null",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "Black",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1343.jpg"
+        }
+      },
+      {
+        "id": "421",
+        "name": "Mach-IV",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "36",
+          "speed": "60",
+          "durability": "84",
+          "power": "60",
+          "combat": "56"
+        },
+        "biography": {
+          "full-name": "Abner Jenkins",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Beetle",
+            "MACH-I",
+            "MACH-II",
+            "MACH-III",
+            "Matthew"
+          ],
+          "place-of-birth": "Baltimore, Maryland",
+          "first-appearance": "(Beetle) Strange Tales #123 (1964); (MACH-I) Incredible Hulk #449 (1997); (MACH-II) Thunderbolts #37 (2000); (MACH-III) Thunderbolts #57 (2001); (MACH-IV) New Thunderbolts #1 (2005)",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "5'11",
+            "180 cm"
+          ],
+          "weight": [
+            "175 lb",
+            "79 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "Adventurer; former master mechanic, professional criminal, mercenary",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "formerly Thunderbolts, Masters of Evil, Sinister Syndicate, Justin Hammer's Hit Squad, Maggia, Sinister Seven, Commission on Superhuman Activities, Defenders impersonators, Burton Canyon Police Department",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/370.jpg"
+        }
+      },
+      {
+        "id": "427",
+        "name": "Man-Bat",
+        "powerstats": {
+          "intelligence": "38",
+          "strength": "18",
+          "speed": "50",
+          "durability": "70",
+          "power": "33",
+          "combat": "30"
+        },
+        "biography": {
+          "full-name": "Robert Kirkland Langstrom",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Kirk Langstrom"
+          ],
+          "place-of-birth": "Chicago, Illinois",
+          "first-appearance": "Detective Comics #400 (June, 1970)",
+          "publisher": "DC Comics",
+          "alignment": "neutral"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "Zoologist",
+          "base": "Gotham City"
+        },
+        "connections": {
+          "group-affiliation": "Formerly Spirit Squad, The Network",
+          "relatives": "Francine Langstrom (wife), Rebecca Elizabeth Langtrom (daughter); Aaron Langstrom (son); Britt Langstrom (sister); Ted Friedel (brother-in-law)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/731.jpg"
+        }
+      },
+      {
+        "id": "428",
+        "name": "Man-Thing",
+        "powerstats": {
+          "intelligence": "50",
+          "strength": "32",
+          "speed": "8",
+          "durability": "100",
+          "power": "100",
+          "combat": "40"
+        },
+        "biography": {
+          "full-name": "Dr. Theodore Sallis",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "the Vagornus Koth; the Swamp Walker; Mr. Salad; Walking Mulch Heap"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Savage Tales #1 (May, 1971)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "7'0",
+            "213 cm"
+          ],
+          "weight": [
+            "500 lb",
+            "225 kg"
+          ],
+          "eye-color": "Red",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "Man-Thing's Swamp, Citrusville, Florida"
+        },
+        "connections": {
+          "group-affiliation": "Thunderbolts, Legion of Monsters, Daydreamers",
+          "relatives": "Ellen Brandt (ex-wife) Job Burke (son)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/382.jpg"
+        }
+      },
+      {
+        "id": "429",
+        "name": "Man-Wolf",
+        "powerstats": {
+          "intelligence": "63",
+          "strength": "44",
+          "speed": "35",
+          "durability": "42",
+          "power": "45",
+          "combat": "70"
+        },
+        "biography": {
+          "full-name": "John Jameson",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Stargod",
+            "Vanwolf",
+            "Skywolf"
+          ],
+          "place-of-birth": "New York, New York",
+          "first-appearance": "AMAZING SPIDER-MAN #1, (as Man-Wolf) AMAZING SPIDER-MAN #124",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "6'2'",
+            "188 cm"
+          ],
+          "weight": [
+            "200 lb",
+            "90 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Auburn"
+        },
+        "work": {
+          "occupation": "Employed by Dept. of Social Services, Queens; former astronaut, test pilot, security chief for Ravenscroft Institute",
+          "base": "Queens"
+        },
+        "connections": {
+          "group-affiliation": "Ravencroft Insitute Staff, Avengers Support Crew, NASA, USAF",
+          "relatives": "J. Jonah (father), Joan (mother, deceased), Marla Madison (stepmother), David (paternal grandfather, presumed deceased), Betty (paternal grandmother, presumed deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/91.jpg"
+        }
+      },
+      {
+        "id": "503",
+        "name": "One-Above-All",
+        "powerstats": {
+          "intelligence": "100",
+          "strength": "100",
+          "speed": "100",
+          "durability": "100",
+          "power": "100",
+          "combat": "100"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "One Above All"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Doctor Strange Vol 2 #13",
+          "publisher": "Marvel Comics",
+          "alignment": "neutral"
+        },
+        "appearance": {
+          "gender": "-",
+          "race": "Cosmic Entity",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "Living Tribunal (creation)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10374.jpg"
+        }
+      },
+      {
+        "id": "544",
+        "name": "Razor-Fist II",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Douglas Scott",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Razorfist"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Master of Kung Fu I#105 (October, 1981)",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "6'3",
+            "191 cm"
+          ],
+          "weight": [
+            "260 lb",
+            "117 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "Mercenary, assassin, bodyguard, enforcer",
+          "base": "the House of Razor, unrevealed location. Formerly, Roche's estate, Madripoor. Formerly, Carlton Velcro's mansion on an island in the Marquesas"
+        },
+        "connections": {
+          "group-affiliation": "S.H.I.E.L.D. Deltite Conspiracy, Leader of a band of followers (Anton, Lulu, Mary, Perkins, Piranha Tots, Samantha, others), Architect, Batroc, Bobcat, Brothers Grimm, Bullet Biker, Crossfire, Death-Throws, Inquisitor, Mad Dog, Roche, Sapphire Styx, Shoc",
+          "relatives": "William Scott (aka Razor-Fist III, brother, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/935.jpg"
+        }
+      },
+      {
+        "id": "587",
+        "name": "Shang-Chi",
+        "powerstats": {
+          "intelligence": "63",
+          "strength": "12",
+          "speed": "30",
+          "durability": "50",
+          "power": "29",
+          "combat": "100"
+        },
+        "biography": {
+          "full-name": "Shang-Chi",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "The Master of Kung Fu; The Rising and Advancing of the Spirit; Chinaman (by Jack Tarr)"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Special Marvel Edition #15 (December, 1973)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "175 lb",
+            "79 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Black"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "MI-5, MI-6, \"Marvel Knights\", Heroes For Hire, Freelance Restorations, Si-Fan, Secret Avengers",
+          "relatives": "Fu Manchu, father; unnamed mother; Fah Lo Suee, (half-sister); Whispering Shadow (half-brother, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/454.jpg"
+        }
+      },
+      {
+        "id": "589",
+        "name": "She-Hulk",
+        "powerstats": {
+          "intelligence": "81",
+          "strength": "100",
+          "speed": "42",
+          "durability": "100",
+          "power": "40",
+          "combat": "70"
+        },
+        "biography": {
+          "full-name": "Jennifer Walters",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Jade Giantess"
+          ],
+          "place-of-birth": "Los Angeles, California",
+          "first-appearance": "She-Hulk (Vol. 1) #1",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "6'7",
+            "201 cm"
+          ],
+          "weight": [
+            "700 lb",
+            "315 kg"
+          ],
+          "eye-color": "Green",
+          "hair-color": "Green"
+        },
+        "work": {
+          "occupation": "Lawyer, Magistra of the Living Tribunal",
+          "base": "Law offices of Goodman, Lieber, Kurtzberg, & Holliway; formerly Avengers Mansion; Baxter Building, Four Freedoms Plaza"
+        },
+        "connections": {
+          "group-affiliation": "Goodman, Lieber, Kurtzberg, & Holliway; formerly Avengers, Fantastic Four, Heroes for Hire",
+          "relatives": "Bruce Banner (Hulk, cousin)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/125.jpg"
+        }
+      },
+      {
+        "id": "590",
+        "name": "She-Thing",
+        "powerstats": {
+          "intelligence": "69",
+          "strength": "72",
+          "speed": "21",
+          "durability": "80",
+          "power": "23",
+          "combat": "65"
+        },
+        "biography": {
+          "full-name": "Sharon Ventura",
+          "alter-egos": "Ms Marvel II",
+          "aliases": [
+            "Thing",
+            "Ms Marvel"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Thing #27",
+          "publisher": "Ms Marvel II",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human / Radiation",
+          "height": [
+            "6'0",
+            "183 cm"
+          ],
+          "weight": [
+            "340 lb",
+            "153 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "Prisoner, former adventurer, wrestler, stuntwoman, scuba diver, motorcycle performer",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Frightful Four; formerly Fantastic Four, Unlimited Class Wrestling Federation, Thunderiders",
+          "relatives": "Jack Ventura (father, deceased), Mrs. Ventura (mother, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/461.jpg"
+        }
+      },
+      {
+        "id": "606",
+        "name": "Snake-Eyes",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Xanthian Boulder Crusher"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Marvel Team-Up Annual Vol 1 #7 October, 1984",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Animal",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10437.jpg"
+        }
+      },
+      {
+        "id": "617",
+        "name": "Spider-Carnage",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "69",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Benjamin Reilly",
+          "alter-egos": "Scarlet Spider",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Scarlet Spider",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Symbiote",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/957.jpg"
+        }
+      },
+      {
+        "id": "618",
+        "name": "Spider-Girl",
+        "powerstats": {
+          "intelligence": "63",
+          "strength": "38",
+          "speed": "60",
+          "durability": "65",
+          "power": "53",
+          "combat": "75"
+        },
+        "biography": {
+          "full-name": "May 'Mayday' Parker",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "New York City, New York",
+          "first-appearance": "What If? Vol 2 #105 (February, 1998)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "5'7",
+            "170 cm"
+          ],
+          "weight": [
+            "119 lb",
+            "54 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "New York City, New York"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/480.jpg"
+        }
+      },
+      {
+        "id": "619",
+        "name": "Spider-Gwen",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "55",
+          "speed": "63",
+          "durability": "70",
+          "power": "66",
+          "combat": "70"
+        },
+        "biography": {
+          "full-name": "Gwen Stacy",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Spider-Woman"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Edge of Spider-Verse #2",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "5'5",
+            "165 cm"
+          ],
+          "weight": [
+            "125 lb",
+            "56 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Warriors of the Great Web; formerly Mary Janes, Spider-Army",
+          "relatives": "George Stacy (father), Helen Stacy (mother, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10507.jpg"
+        }
+      },
+      {
+        "id": "620",
+        "name": "Spider-Man",
+        "powerstats": {
+          "intelligence": "90",
+          "strength": "55",
+          "speed": "67",
+          "durability": "75",
+          "power": "74",
+          "combat": "85"
+        },
+        "biography": {
+          "full-name": "Peter Parker",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Spiderman",
+            "Bag-Man",
+            "Black Marvel",
+            "Captain Universe",
+            "Dusk",
+            "Green Hood",
+            "Hornet",
+            "Mad Dog 336",
+            "Peter Palmer",
+            "Prodigy",
+            "Ricochet",
+            "Scarlet Spider",
+            "Spider-Boy",
+            "Spider-Hulk",
+            "Spider-Morphosis"
+          ],
+          "place-of-birth": "New York, New York",
+          "first-appearance": "Amazing Fantasy #15",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "165 lb",
+            "74 kg"
+          ],
+          "eye-color": "Hazel",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "Freelance photographer, teacher",
+          "base": "New York, New York"
+        },
+        "connections": {
+          "group-affiliation": "Member of the Avengers, formerly member of Outlaws, alternate Fantastic Four",
+          "relatives": "Richard Parker (father, deceased), Mary Parker(mother, deceased), Benjamin Parker (uncle, deceased), May Parker (aunt), Mary Jane Watson-Parker (wife), May Parker (daughter, allegedly deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/133.jpg"
+        }
+      },
+      {
+        "id": "621",
+        "name": "Spider-Man",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "57",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Miguel O'Hara",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Spider-Man 2099",
+            "Spiderman"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Amazing Spider-Man #365 (August, 1992)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "-",
+          "race": "Human",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "170 lb",
+            "77 kg"
+          ],
+          "eye-color": "Red",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "CEO of Alchemax Corporation, Executive Assistant",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/479.jpg"
+        }
+      },
+      {
+        "id": "622",
+        "name": "Spider-Man",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "58",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Miles Morales",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Spiderman"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Ultimate Comics Fallout #4 (October, 2011)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "5'2",
+            "157 cm"
+          ],
+          "weight": [
+            "125 lb",
+            "56 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Black"
+        },
+        "work": {
+          "occupation": "Student, adventurer, vigilante",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10647.jpg"
+        }
+      },
+      {
+        "id": "623",
+        "name": "Spider-Woman",
+        "powerstats": {
+          "intelligence": "56",
+          "strength": "42",
+          "speed": "42",
+          "durability": "60",
+          "power": "68",
+          "combat": "70"
+        },
+        "biography": {
+          "full-name": "Jessica Drew",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Arachne",
+            "Ariadne Hyde",
+            "Dark Angel",
+            "Dark Angel of San Francisco"
+          ],
+          "place-of-birth": "London, England",
+          "first-appearance": "Marvel Spotlight #32 (February, 1977)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "130 lb",
+            "59 kg"
+          ],
+          "eye-color": "Green",
+          "hair-color": "Black"
+        },
+        "work": {
+          "occupation": "Form agent of HYDRA, former bounty hunter, private investigator, adventurer",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Former agent of HYDRA",
+          "relatives": "Jonathan (father, deceased), Merriem (mother, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/481.jpg"
+        }
+      },
+      {
+        "id": "624",
+        "name": "Spider-Woman II",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/483.jpg"
+        }
+      },
+      {
+        "id": "625",
+        "name": "Spider-Woman III",
+        "powerstats": {
+          "intelligence": "50",
+          "strength": "48",
+          "speed": "27",
+          "durability": "42",
+          "power": "60",
+          "combat": "28"
+        },
+        "biography": {
+          "full-name": "Martha Franklin",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "Rochester, New York",
+          "first-appearance": "(cameo) Spectacular Spider-Man #263 (1998); (full) Amazing Spider-Man #441 (1998)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "5'8",
+            "173 cm"
+          ],
+          "weight": [
+            "123 lb",
+            "55 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Formerly Gathering of the Five",
+          "relatives": "Jeremy Franklin (father, deceased), Bernice Franklin (mother, deceased), J. Jonah Jameson (foster father), Marla Madison (foster mother)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/482.jpg"
+        }
+      },
+      {
+        "id": "626",
+        "name": "Spider-Woman IV",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Charlotte Witter",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Spider-Woman"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Amazing Spider-Man Volume 2 #5 (# 446)",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "128 lb",
+            "58 kg"
+          ],
+          "eye-color": "Red",
+          "hair-color": "White"
+        },
+        "work": {
+          "occupation": "Fashion designer, professional criminal",
+          "base": "New York City"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "Cassandra Webb (aka Madame Web, grandmother)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/883.jpg"
+        }
+      },
+      {
+        "id": "630",
+        "name": "Star-Lord",
+        "powerstats": {
+          "intelligence": "69",
+          "strength": "20",
+          "speed": "33",
+          "durability": "50",
+          "power": "25",
+          "combat": "70"
+        },
+        "biography": {
+          "full-name": "Peter Jason Quill",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Starlord"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Marvel Preview #4 (January, 1976)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human-Spartoi",
+          "height": [
+            "6'2",
+            "188 cm"
+          ],
+          "weight": [
+            "175 lb",
+            "79 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Adventurer; Royal Prince of Spartax",
+          "base": "C.I.T.T.; formerly Kree space; Hala, Daedalus 5"
+        },
+        "connections": {
+          "group-affiliation": "Guardians of the Galaxy (leader); formerly unnamed commando team, United Front, Imperial Guard, partner of Ship, NASA",
+          "relatives": "Eson (grandfather, deceased), Gareth (great-uncle, deceased), Jason of Sparta (father), Meredith Quill (mother, deceased), Victoria (half-sister), Kip Holm (adopted brother), Sandy (adopted sister in-law), Alain (adopted niece), Rhys, Robyn (adopted nephews), Kitty Pryde (fiance), Unnamed former Symbiote"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10015.jpg"
+        }
+      },
+      {
+        "id": "642",
+        "name": "Superboy-Prime",
+        "powerstats": {
+          "intelligence": "94",
+          "strength": "100",
+          "speed": "100",
+          "durability": "100",
+          "power": "100",
+          "combat": "85"
+        },
+        "biography": {
+          "full-name": "Kal-El",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Superman-Prime; Prime; Superboy; Clark Kent; Clarkie; Time Trapper"
+          ],
+          "place-of-birth": "Krypton (Earth-Prime)",
+          "first-appearance": "DC Comics Presents #87 (November, 1985)",
+          "publisher": "DC Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Kryptonian",
+          "height": [
+            "5'11",
+            "180 cm"
+          ],
+          "weight": [
+            "170 lb",
+            "77 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Black / Blue"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "currently a recreation of Earth-Prime, formerly Qward, Anti-Matter Universe."
+        },
+        "connections": {
+          "group-affiliation": "Formerly Black Lantern Corps, Legion of Super-Villains, Sinestro Corps",
+          "relatives": "Jor-El (father; deceased); Lara (mother, deceased); Jerry Kent (adoptive father); Naomi Kent (adoptive mother)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1535.jpg"
+        }
+      },
+      {
+        "id": "649",
+        "name": "T-1000",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "34",
+          "speed": "33",
+          "durability": "100",
+          "power": "100",
+          "combat": "75"
+        },
+        "biography": {
+          "full-name": "Cyberdyne Systems Series 1000 Terminator",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "T-1001",
+            "T-1002"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Terminator 2: Judgment Day",
+          "publisher": "Dark Horse Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Android",
+          "height": [
+            "6'0",
+            "183 cm"
+          ],
+          "weight": [
+            "325 lb",
+            "146 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Skynet",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10411.jpg"
+        }
+      },
+      {
+        "id": "650",
+        "name": "T-800",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "34",
+          "speed": "17",
+          "durability": "60",
+          "power": "73",
+          "combat": "65"
+        },
+        "biography": {
+          "full-name": "Cyberdyne Systems Series 800 Terminator Model 101",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Terminator"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "The Terminator (1984)",
+          "publisher": "Dark Horse Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Cyborg",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "390 lb",
+            "176 kg"
+          ],
+          "eye-color": "Red",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "Assassin",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Skynet",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10409.jpg"
+        }
+      },
+      {
+        "id": "651",
+        "name": "T-850",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "80",
+          "speed": "25",
+          "durability": "90",
+          "power": "83",
+          "combat": "75"
+        },
+        "biography": {
+          "full-name": "Cyberdyne Systems Series 850 Terminator",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Terminator"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Terminator 3: Rise of the Machines (2003)",
+          "publisher": "Dark Horse Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Cyborg",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "440 lb",
+            "198 kg"
+          ],
+          "eye-color": "Red",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "Assassin",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Skynet",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10410.jpg"
+        }
+      },
+      {
+        "id": "652",
+        "name": "T-X",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "63",
+          "speed": "29",
+          "durability": "85",
+          "power": "100",
+          "combat": "80"
+        },
+        "biography": {
+          "full-name": "Cyberdyne Systems Series X Terminator",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Dark Horse Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Cyborg",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "330 lb",
+            "149 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "Assassin / Genesis Overseer",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Skynet",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10412.jpg"
+        }
+      },
+      {
+        "id": "678",
+        "name": "Two-Face",
+        "powerstats": {
+          "intelligence": "88",
+          "strength": "10",
+          "speed": "12",
+          "durability": "14",
+          "power": "9",
+          "combat": "28"
+        },
+        "biography": {
+          "full-name": "Harvey Dent",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Apollo"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "DC Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "6'0",
+            "183 cm"
+          ],
+          "weight": [
+            "182 lb",
+            "82 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "Reformed criminal; former district attorney",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "Duela Dent (Daughter), Gilda Dent (Wife), Poison Ivy (Fianc�e), Rachel Dawes (Girlfriend)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/802.jpg"
+        }
+      },
+      {
+        "id": "681",
+        "name": "Utgard-Loki",
+        "powerstats": {
+          "intelligence": "50",
+          "strength": "80",
+          "speed": "23",
+          "durability": "84",
+          "power": "85",
+          "combat": "64"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "Jotunheim",
+          "first-appearance": "-",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Frost Giant",
+          "height": [
+            "50'0",
+            "15.2 meters"
+          ],
+          "weight": [
+            "128000 lb",
+            "58 tons"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "White"
+        },
+        "work": {
+          "occupation": "Monarch",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Giants of Jotunheim",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1484.jpg"
+        }
+      },
+      {
+        "id": "723",
+        "name": "X-23",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "24",
+          "speed": "42",
+          "durability": "100",
+          "power": "55",
+          "combat": "95"
+        },
+        "biography": {
+          "full-name": "Laura Kinney",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Laura Logan",
+            "Laura Howlett",
+            "Laura X",
+            "Talon",
+            "Wolverine",
+            "X23"
+          ],
+          "place-of-birth": "The Facility, location unrevealed",
+          "first-appearance": "NYX #3",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Mutant / Clone",
+          "height": [
+            "5'1",
+            "155 cm"
+          ],
+          "weight": [
+            "110 lb",
+            "50 kg"
+          ],
+          "eye-color": "Green",
+          "hair-color": "Black"
+        },
+        "work": {
+          "occupation": "Adventurer, Student, former; Assassin, Prostitute",
+          "base": "Mobile. Formerly Avengers Mansion, New York City and Avengers Compound"
+        },
+        "connections": {
+          "group-affiliation": "New X-Men, formerly Xavier Institute Student Body, The Facility",
+          "relatives": "Sarah Kinney (surrogate mother, deceased), James Howlett (Wolverine, genetic progenitor)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/565.jpg"
+        }
+      },
+      {
+        "id": "724",
+        "name": "X-Man",
+        "powerstats": {
+          "intelligence": "88",
+          "strength": "53",
+          "speed": "53",
+          "durability": "95",
+          "power": "100",
+          "combat": "84"
+        },
+        "biography": {
+          "full-name": "Nate Grey",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Nate the Great"
+          ],
+          "place-of-birth": "American Northeast of Earth-295",
+          "first-appearance": "X-Man #1 (1995)",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "5'9",
+            "175 cm"
+          ],
+          "weight": [
+            "135 lb",
+            "61 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "Former shaman, adventurer, freedom fighter",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Formerly X-Men, Brotherhood of Mutants, Forge's resistance",
+          "relatives": "Scott Summers of Earth-295 (Cyclops, genetic template), Jean Grey of Earth-295 (genetic template)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1150.jpg"
+        }
+      }
+    ]
+  }
+}

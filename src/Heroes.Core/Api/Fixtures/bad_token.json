@@ -1,0 +1,37 @@
+{
+  "request": {
+    "path": "/api/<TOKEN>/1",
+    "purpose": "Error shape for a bad token"
+  },
+  "status": 200,
+  "duration_ms": 1559,
+  "headers": {
+    "Date": "Sun, 20 Dec 2026 13:40:20 GMT",
+    "Content-Type": "application/json",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "x-powered-by": "PHP/7.2.34",
+    "access-control-allow-origin": "*",
+    "access-control-allow-credentials": "false",
+    "access-control-allow-methods": "GET",
+    "access-control-allow-headers": "Origin, X-Requested-With, Content-Type, Accept",
+    "access-control-max-age": "86400",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "vary": "Accept-Encoding",
+    "Server": "cloudflare",
+    "platform": "hostinger",
+    "panel": "hpanel",
+    "content-security-policy": "upgrade-insecure-requests",
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "x-turbo-charged-by": "LiteSpeed",
+    "cf-cache-status": "DYNAMIC",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=pmx5ADni9aPHnfXOuGLrjSk%2F2KFAwRvlSjbglM%2BcltEI3R7tVrKuSe5cbUvM9cXK0H5Zaq6hV5zkz4Z7bSftIfUCMyiTBf908UmRjczfpopR4rXiKOGfKZYPNBbwWQBoNmB2YcQeaQ%3D%3D\"}]}",
+    "CF-RAY": "a6cf0ee80b8d63ca-LHR"
+  },
+  "rate_limit_headers": {},
+  "transport_error": null,
+  "body": {
+    "response": "error",
+    "error": "access denied"
+  }
+}

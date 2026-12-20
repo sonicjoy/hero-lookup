@@ -7,4 +7,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Heroes.Core.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Api\Fixtures\*.json" LogicalName="Fixtures/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
