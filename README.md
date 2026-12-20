@@ -18,7 +18,7 @@ The design is [docs/designs/hero-lookup.md](docs/designs/hero-lookup.md). Decisi
 *   `/id` calls for any id still missing;
 *   5 probes past the highest known id, to find new heroes.
 
-Every request is first reserved in the `api_calls` table, within 10 a minute and 500 a day. A complete cycle costs 13 requests. A cycle reruns when the data is 7 days old. A failure pauses the sweep, starting at 1 minute and doubling up to 30. There are no automatic retries.
+Every request is first reserved in the `api_calls` table, within 10 a minute and 500 a day. A complete cycle costs 13 requests. The sweep is a background loop inside Heroes.Web: after a cycle it sleeps until the data is 7 days old, then runs the next one. A Web start with overdue data runs a cycle straight away; MCP alone never refreshes. A failure pauses the sweep, starting at 1 minute and doubling up to 30. There are no automatic retries.
 
 **How the budget is read.** The brief says "no more than 10 requests a minute and 500 a day", then "There are about 730 heroes, so you can't fetch everything on demand". We read the limits as **requests**, as the bold text says. One letter search returns hundreds of heroes, so a full load fits in 13 requests. The second sentence could also mean the limit counts **heroes returned**. That reading is not built, and it is a small change, because the budget already sums a `units` column per request:
 
@@ -60,7 +60,7 @@ Every request is first reserved in the `api_calls` table, within 10 a minute and
 dotnet run --project src/Heroes.Web
 ```
 
-It opens `http://localhost:5125` (the launch profile, which also sets `Development` so user secrets load). The first sweep fills an empty database in a few minutes at 10 requests a minute. The status line shows its progress.
+It opens `http://localhost:5125` (the launch profile, which also sets `Development` so user secrets load). The first sweep fills an empty database in about 2 minutes: 13 requests, one every 10 seconds. The status line shows its progress.
 
 **Live mode.** Set Live explicitly. It spends real budget: 13 requests for a full cycle on an already-recorded catalogue, and up to about 740 on a first load if the letter searches fail:
 
@@ -77,7 +77,7 @@ $env:HEROES_DB_PATH = "C:\heroes\heroes.db"
 
 Then start Claude Code (or MCP Inspector) in this folder, and ask something like "Compare Iron Man's and Captain America's heights", "Which heroes have intelligence over 90?" or "Build a squad of 4 for speed and intelligence".
 
-**Clear the cache.** This deletes the heroes and the sweep state, and keeps the request log, so the budget still counts:
+**Clear the cache.** This deletes the heroes and the sweep state, keeps the request log so the budget still counts, and exits. Start Web again to reload:
 
 ```powershell
 dotnet run --project src/Heroes.Web -- --reset-cache
@@ -88,6 +88,7 @@ dotnet run --project src/Heroes.Web -- --reset-cache
 | You see | It means | Do |
 | --- | --- | --- |
 | "Catalogue loading: n of m ids checked" | The first sweep is still running | Wait. Search already answers from what is loaded |
+| The log shows `http_other (302 → https://…/REDACTED/…)` | The API redirected, so it has moved (the token in the target is replaced). Redirects are never followed | Point `HeroApiHttp.BaseAddress` at the new address; it moved to `www.superheroapi.com/api.php/` on or before 2026-12-20 |
 | "Updates paused until HH:MM UTC" | The budget is spent, or the API failed and the sweep is backing off | Nothing. It resumes on its own. `/health` shows `budget` and `last_failure_kind` |
 | "Live updates are unavailable; showing saved data." | The API answered "access denied" (a bad or missing token), so the sweep stopped | Fix the token in user secrets and restart Web. The restart clears the denied state |
 | "k ids could not be loaded" | Some `/id` calls failed this cycle | Nothing. They are retried in the next cycle |
@@ -116,5 +117,6 @@ The clock started at step 1 on 2026-12-20 at 16:22 UTC. Times are from the start
 | 1:45 | 1:57 | Bounding `max_known_id` (an author decision on a round 1 finding) |
 | 1:57 | 2:10 | Step 9: stat search and squad builder |
 | 2:10 | — | Review round 3 and this write-up |
+| Not timed | | After breaks: the live smoke run (it found the API had moved, see the runbook), status, header and redirect logging, the new base address, a Claude Code session with the MCP tools, then MCP error text with its code and squad "joint best" |
 
 Before the clock, the design was brainstormed, drafted and reviewed, and the 8 letter searches were recorded from the live API. Every step's tests were written first and shown failing. Property tests (CsCheck, pinned seeds) were written first, and from step 8 on by an independent agent that saw only the spec. Each user journey has an end-to-end test against the real hosts. The red runs and test reports are kept outside the repo, under `.review/`.
