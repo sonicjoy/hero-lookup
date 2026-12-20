@@ -1,0 +1,920 @@
+{
+  "request": {
+    "path": "/api/<TOKEN>/search/q",
+    "purpose": "Sweep letter search 'q'"
+  },
+  "status": 200,
+  "duration_ms": 914,
+  "headers": {
+    "Date": "Sun, 20 Dec 2026 16:06:24 GMT",
+    "Content-Type": "application/json",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "x-powered-by": "PHP/7.2.34",
+    "access-control-allow-origin": "*",
+    "access-control-allow-credentials": "false",
+    "access-control-allow-methods": "GET",
+    "access-control-allow-headers": "Origin, X-Requested-With, Content-Type, Accept",
+    "access-control-max-age": "86400",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "vary": "Accept-Encoding",
+    "Server": "cloudflare",
+    "platform": "hostinger",
+    "panel": "hpanel",
+    "content-security-policy": "upgrade-insecure-requests",
+    "x-turbo-charged-by": "LiteSpeed",
+    "cf-cache-status": "DYNAMIC",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=jCWks6aglqf6MrzQDlfyPWQm5B%2BoLiTtCz9IdnCNV%2FnzHvKuY3vw3uSYFGu5hwxKlBArdjuFVjUHPjnOoFeYPZc97TYkPe7gDgBCD22Ftf%2Ba8CvH6n55mBU7kGToq1%2FaxUYulzISjg%3D%3D\"}]}",
+    "CF-RAY": "a6cfe4df1e798882-LHR",
+    "alt-svc": "h3=\":443\"; ma=86400"
+  },
+  "rate_limit_headers": {},
+  "transport_error": null,
+  "body": {
+    "response": "success",
+    "results-for": "q",
+    "results": [
+      {
+        "id": "19",
+        "name": "Allan Quatermain",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "(original version) King Solomon's Mines; (this version) League of Extraordinary Gentlemen #1 (America's Best Comics)",
+          "publisher": "Wildstorm",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "(former) hunter; (current) agent of the British government",
+          "base": "The Secret Wing of the British Museum, London"
+        },
+        "connections": {
+          "group-affiliation": "League of Extraordinary Gentlemen",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/630.jpg"
+        }
+      },
+      {
+        "id": "36",
+        "name": "Aquababy",
+        "powerstats": {
+          "intelligence": "10",
+          "strength": "16",
+          "speed": "12",
+          "durability": "14",
+          "power": "37",
+          "combat": "14"
+        },
+        "biography": {
+          "full-name": "Arthur Curry, Jr.",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Aquaman #23 (October, 1965)",
+          "publisher": "DC Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "Atlantis"
+        },
+        "connections": {
+          "group-affiliation": "Aquaman Family",
+          "relatives": "Aquaman (Orin/Arthur Curry) (father); Mera (mother); Koryak (half-brother); A.J. (half-brother); Atlan (grandfather); Tom Curry (adoptive grandfather, deceased); Orm Marius (uncle); Kordax (ancestor, deceased); Arthur Joseph Curry (adoptive cousin)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1389.jpg"
+        }
+      },
+      {
+        "id": "37",
+        "name": "Aqualad",
+        "powerstats": {
+          "intelligence": "63",
+          "strength": "44",
+          "speed": "42",
+          "durability": "75",
+          "power": "89",
+          "combat": "60"
+        },
+        "biography": {
+          "full-name": "Garth",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "Poseidonis, Atlantis",
+          "first-appearance": "Adventure Comics #269 (February, 1960)",
+          "publisher": "DC Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Atlantean",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "235 lb",
+            "106 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Black"
+        },
+        "work": {
+          "occupation": "Adventurer; Magician, former Sidekick",
+          "base": "Atlantis"
+        },
+        "connections": {
+          "group-affiliation": "Aquaman Family; formerly Black Lantern Corps, Sentinels of Magic, Teen Titans",
+          "relatives": "Cerdian (son), Dolphin (wife), Berra (mother), Thar (father), Slizzath (uncle) Donna (grand-daughter)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1395.jpg"
+        }
+      },
+      {
+        "id": "38",
+        "name": "Aquaman",
+        "powerstats": {
+          "intelligence": "81",
+          "strength": "85",
+          "speed": "79",
+          "durability": "80",
+          "power": "100",
+          "combat": "80"
+        },
+        "biography": {
+          "full-name": "Orin",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Dweller in the Depths",
+            "Swimmer",
+            "Waterbearer",
+            "Mental Man",
+            "Aquaboy",
+            "Water Wraith"
+          ],
+          "place-of-birth": "Atlantis",
+          "first-appearance": "More Fun Comics #73 (November, 1941)",
+          "publisher": "DC Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Atlantean",
+          "height": [
+            "6'1",
+            "185 cm"
+          ],
+          "weight": [
+            "325 lb",
+            "146 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Protector of the Seas and Oceans, King of Poseidonis",
+          "base": "Atlantean Royal Palace; Poseidonis, Atlantis"
+        },
+        "connections": {
+          "group-affiliation": "Justice League, Aquaman Family, Atlantean Royal Family; formerly Black Lantern Corps, Justice League International, Justice League Detroit, U.N.",
+          "relatives": "Koryak (son), Arthur Curry, Jr. (son), A.J. (son), Orm Marius (half-brother), Debbie Perkins (half-sister), Drin (adopted brother), Atlanna (mother), Atlan (father), Atlena (aunt), Porm (adopted mother), Tom Curry (adopted father), Mera (wife), Hila (sister-in-law), Haumond (uncle), Kraken (uncle), Honsu (grandfather), Lorelei (grandmother), Manu (ancestor), Nala (ancestor), Fatima (ancestor), Kalunga (ancestor), Gana (ancestor), Fiona (ancestor), Regin (ancestor), Kordax (ancestor), Bazil (ancestor), Cora (ancestor), Illya (ancestor), Dardanus (ancestor), Alloroc (ancestor), Cole (ancestor), Narmea (ancestor), Orin (ancestor), Loma (ancestor), Shalako (ancestor), Thorvall (ancestor)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/634.jpg"
+        }
+      },
+      {
+        "id": "113",
+        "name": "Blaquesmith",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "-",
+          "alter-egos": "Vertigo II",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Vertigo II",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "-",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "Black",
+          "hair-color": "No Hair"
+        },
+        "work": {
+          "occupation": "Inventor",
+          "base": "Baltimore, Maryland"
+        },
+        "connections": {
+          "group-affiliation": "Clan Askani/Clan Chosen",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/34.jpg"
+        }
+      },
+      {
+        "id": "129",
+        "name": "Bomb Queen",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "73",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Bomb Queen (2006) #1",
+          "publisher": "Image Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Dictator of New Port City, The Four Queens",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1116.jpg"
+        }
+      },
+      {
+        "id": "286",
+        "name": "Goblin Queen",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "10",
+          "speed": "23",
+          "durability": "28",
+          "power": "65",
+          "combat": "56"
+        },
+        "biography": {
+          "full-name": "Madelyne Jennifer Pryor",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Anodyne",
+            "Maddie",
+            "Lyne",
+            "Red",
+            "Madelyne Pryor-Summers"
+          ],
+          "place-of-birth": "Created in Sinister's Labs, Nebraska",
+          "first-appearance": "Uncanny X-Men #168",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "5'6",
+            "168 cm"
+          ],
+          "weight": [
+            "110 lb",
+            "50 kg"
+          ],
+          "eye-color": "Green",
+          "hair-color": "Red"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "Mobile; formerly Anchorage, Alaska; Reaver Base, Australian Outback, Australia; Empire State Building, New York, New York"
+        },
+        "connections": {
+          "group-affiliation": "Former ally of X-Men, partner of N'Astirh",
+          "relatives": "Mister Sinister (creator), Jean Grey (Phoenix, genetic template), Scott Summers (Cyclops, husband), Nathan Christopher Summers (Cable, son), Christopher Summers (Corsair, father-in-law), Alex Summers (Havok, brother-in-law)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1054.jpg"
+        }
+      },
+      {
+        "id": "309",
+        "name": "Harley Quinn",
+        "powerstats": {
+          "intelligence": "88",
+          "strength": "12",
+          "speed": "33",
+          "durability": "65",
+          "power": "55",
+          "combat": "80"
+        },
+        "biography": {
+          "full-name": "Harley Quinn",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Harleen Quinzel",
+            "Harl",
+            "Cupid of Crime",
+            "Jane Wisakedjak",
+            "Elise Archer",
+            "Pumpkin Pooh"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Batman: Harley Quinn (October, 1999)",
+          "publisher": "DC Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "5'7",
+            "170 cm"
+          ],
+          "weight": [
+            "140 lb",
+            "63 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Psychiatrist",
+          "base": "Gotham City"
+        },
+        "connections": {
+          "group-affiliation": "Formerly The Quintets, The Joker, Poison Ivy, Secret Six",
+          "relatives": "Barry Quinzel (brother), Sharon Quinzel (mother), Nick Quinzel (father), Jenny Quinzel (niece), Nicky Quinzel (nephew)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/701.jpg"
+        }
+      },
+      {
+        "id": "359",
+        "name": "Jesse Quick",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "42",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Jesse Chambers",
+          "alter-egos": "Liberty Belle II",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Liberty Belle II",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Human",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10544.jpg"
+        }
+      },
+      {
+        "id": "480",
+        "name": "Mystique",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "12",
+          "speed": "23",
+          "durability": "64",
+          "power": "64",
+          "combat": "74"
+        },
+        "biography": {
+          "full-name": "Raven Darkholme",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Mallory Brickman"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "(as Raven Darkholme) MS. MARVEL #16, (as Mystique) MS. MARVEL #18",
+          "publisher": "Marvel Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "Mutant",
+          "height": [
+            "5'10",
+            "178 cm"
+          ],
+          "weight": [
+            "120 lb",
+            "54 kg"
+          ],
+          "eye-color": "Yellow (without irises)",
+          "hair-color": "Red / Orange"
+        },
+        "work": {
+          "occupation": "Special operative for Germany and the United States governments, (former) German Freedom Fighter, special operative in the Weapon X Project Team",
+          "base": "Arlington, Virginia"
+        },
+        "connections": {
+          "group-affiliation": "Founder and leader of the third Brotherhood of Evil Mutants, now known as Freedom Force; X-Factor, X-Men",
+          "relatives": "Rogue (unofficial foster daughter), Ralph Brickman (husband), Gloria Brickman (daughter), Graydon Creed (son, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/817.jpg"
+        }
+      },
+      {
+        "id": "521",
+        "name": "Plastique",
+        "powerstats": {
+          "intelligence": "50",
+          "strength": "10",
+          "speed": "23",
+          "durability": "28",
+          "power": "60",
+          "combat": "42"
+        },
+        "biography": {
+          "full-name": "Bette Sans Souci",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Fury of Firestorm #7",
+          "publisher": "DC Comics",
+          "alignment": "bad"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "5'6",
+            "168 cm"
+          ],
+          "weight": [
+            "123 lb",
+            "55 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Red"
+        },
+        "work": {
+          "occupation": "Government Agent, former Terrorist, Mercenary",
+          "base": "Mobile; formerly Quebec, Canada"
+        },
+        "connections": {
+          "group-affiliation": "Suicide Squad, formerly Bomb Squad, Extreme Justice",
+          "relatives": "Nathaniel Adam (Captain Atom,husband), Margaret Eiling (step-daughter), Randall Eiling (step-son)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1176.jpg"
+        }
+      },
+      {
+        "id": "533",
+        "name": "Q",
+        "powerstats": {
+          "intelligence": "100",
+          "strength": "12",
+          "speed": "17",
+          "durability": "100",
+          "power": "100",
+          "combat": "40"
+        },
+        "biography": {
+          "full-name": "Q",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Q Continuum"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "Star Trek",
+          "alignment": "-"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "God / Eternal",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/10578.jpg"
+        }
+      },
+      {
+        "id": "534",
+        "name": "Quantum",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "-"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "-",
+          "publisher": "HarperCollins",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "-",
+            "0 cm"
+          ],
+          "weight": [
+            "- lb",
+            "0 kg"
+          ],
+          "eye-color": "-",
+          "hair-color": "-"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "-",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/1157.jpg"
+        }
+      },
+      {
+        "id": "535",
+        "name": "Question",
+        "powerstats": {
+          "intelligence": "81",
+          "strength": "14",
+          "speed": "27",
+          "durability": "35",
+          "power": "20",
+          "combat": "80"
+        },
+        "biography": {
+          "full-name": "Charles Victor Szasz",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Vic Sage"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "Blue Beetle (Charlton) Vol 4 #1 (June, 1967)",
+          "publisher": "DC Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Human",
+          "height": [
+            "6'2",
+            "188 cm"
+          ],
+          "weight": [
+            "185 lb",
+            "83 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Former Television Investigative Journalist",
+          "base": "Hub City; Chicago, Gotham City, Metropolis"
+        },
+        "connections": {
+          "group-affiliation": "Formerly L.A.W., JLA, Black Lantern Corps",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/760.jpg"
+        }
+      },
+      {
+        "id": "536",
+        "name": "Quicksilver",
+        "powerstats": {
+          "intelligence": "63",
+          "strength": "28",
+          "speed": "100",
+          "durability": "60",
+          "power": "81",
+          "combat": "56"
+        },
+        "biography": {
+          "full-name": "Pietro Django Maximoff",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Pietro Frank",
+            "Gypsy Davey",
+            "Mateo Maximoff"
+          ],
+          "place-of-birth": "Wundagore Mountain, Transia (in Eastern Europe)",
+          "first-appearance": "X-MEN Vol. 1 #4",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "Mutant",
+          "height": [
+            "6'0",
+            "183 cm"
+          ],
+          "weight": [
+            "175 lb",
+            "79 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Silver"
+        },
+        "work": {
+          "occupation": "(current) Adventurer, (former) Terrorist, officer of the Inhumans militia, United States government operative",
+          "base": "Currently a castle on the Hudson River in upstate New York that is owned by the High Evolutionary; (former) Transia; Avengers Mansion, Manhattan; Avengers Compound, Palos Verdes, California; X-Factor headquarters, Washington D. C."
+        },
+        "connections": {
+          "group-affiliation": "Avengers, unofficial member of the Royal Family of the Inhumans, (former) Brotherhood of Evil Mutants I, X-Factor II",
+          "relatives": "Wanda Maximoff (Scarlet Witch, sister), Magnus (Magneto, father), Magda (mother, deceased), Django Maximoff (adoptive father), Marya Maximoff (adoptive mother, deceased), Crystal (wife), Maximoff, Luna (daughter), Medusa (sister-in-law), Black Bolt, Gorgon, Karnak, Triton, Maximus (cousins by marriage), Vision (ex-brother-in-law)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/115.jpg"
+        }
+      },
+      {
+        "id": "537",
+        "name": "Quill",
+        "powerstats": {
+          "intelligence": "38",
+          "strength": "10",
+          "speed": "12",
+          "durability": "14",
+          "power": "23",
+          "combat": "14"
+        },
+        "biography": {
+          "full-name": "Maxwell Jordan",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Max"
+          ],
+          "place-of-birth": "-",
+          "first-appearance": "New X-Men: Academy X #1",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "5'4",
+            "163 cm"
+          ],
+          "weight": [
+            "124 lb",
+            "56 kg"
+          ],
+          "eye-color": "Brown",
+          "hair-color": "Brown"
+        },
+        "work": {
+          "occupation": "-",
+          "base": "X-Mansion"
+        },
+        "connections": {
+          "group-affiliation": "Corsairs",
+          "relatives": "-"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/830.jpg"
+        }
+      },
+      {
+        "id": "573",
+        "name": "Sasquatch",
+        "powerstats": {
+          "intelligence": "75",
+          "strength": "80",
+          "speed": "23",
+          "durability": "56",
+          "power": "15",
+          "combat": "42"
+        },
+        "biography": {
+          "full-name": "Walter Langkowski",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "Box",
+            "Wanda Langkowski"
+          ],
+          "place-of-birth": "Edmonton, Alberta, Canada",
+          "first-appearance": "-",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Male",
+          "race": "null",
+          "height": [
+            "10'",
+            "305 cm"
+          ],
+          "weight": [
+            "2000 lb",
+            "900 kg"
+          ],
+          "eye-color": "Red",
+          "hair-color": "Orange"
+        },
+        "work": {
+          "occupation": "Adventurer, bio-physicist, government operative; former college lecturer, professional football player",
+          "base": "-"
+        },
+        "connections": {
+          "group-affiliation": "Omega Flight; formerly Alpha Flight, Beta Flight, Gamma Flight, Howling Commandos",
+          "relatives": "Veronica Langkowsi (ex-wife), unidentified son, Lillian von Loont (Gilded Lily, great-aunt, deceased)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/863.jpg"
+        }
+      },
+      {
+        "id": "712",
+        "name": "White Queen",
+        "powerstats": {
+          "intelligence": "null",
+          "strength": "null",
+          "speed": "null",
+          "durability": "null",
+          "power": "null",
+          "combat": "null"
+        },
+        "biography": {
+          "full-name": "Emma Grace Frost",
+          "alter-egos": "No alter egos found.",
+          "aliases": [
+            "White Queen"
+          ],
+          "place-of-birth": "Boston, Massachusetts",
+          "first-appearance": "UNCANNY X-MEN #129",
+          "publisher": "Marvel Comics",
+          "alignment": "good"
+        },
+        "appearance": {
+          "gender": "Female",
+          "race": "null",
+          "height": [
+            "5'10'",
+            "178 cm"
+          ],
+          "weight": [
+            "144 lb",
+            "65 kg"
+          ],
+          "eye-color": "Blue",
+          "hair-color": "Blond"
+        },
+        "work": {
+          "occupation": "Co-Headmistress of Xavier Institute, Chairperson of the Board and Chief Executive of Frost International",
+          "base": "Xavier Institute, Salem Center, Westchester, New York; formerly Massachusetts Academy"
+        },
+        "connections": {
+          "group-affiliation": "X-Men formerly Generation X headmistress, Hellions controller, Hellfire Club Inner Circle",
+          "relatives": "Winston (father), Hazel (mother), Cordelia (sister), Adrienne (sister, deceased), Christian (brother), Steven (brother-in-law, deceased), Jocasta (cousin)"
+        },
+        "image": {
+          "url": "https://www.superherodb.com/pictures2/portraits/10/100/157.jpg"
+        }
+      }
+    ]
+  }
+}

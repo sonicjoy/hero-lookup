@@ -1,0 +1,32 @@
+# Secrets: the SuperHero API token goes in user secrets or an env var, never in the repo
+token.txt
+*.token
+.env
+.env.*
+secrets.json
+appsettings.*.local.json
+
+# Runtime data: SQLite cache and downloaded images
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+
+# akabab dataset copy: third-party data, re-downloadable, not committed
+spike/spike-output/fixtures/akabab/all.json

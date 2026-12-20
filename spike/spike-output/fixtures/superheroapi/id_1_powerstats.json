@@ -1,0 +1,44 @@
+{
+  "request": {
+    "path": "/api/<TOKEN>/1/powerstats",
+    "purpose": "Section endpoint shape"
+  },
+  "status": 200,
+  "duration_ms": 1280,
+  "headers": {
+    "Date": "Sun, 20 Dec 2026 13:39:23 GMT",
+    "Content-Type": "application/json",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "x-powered-by": "PHP/7.2.34",
+    "access-control-allow-origin": "*",
+    "access-control-allow-credentials": "false",
+    "access-control-allow-methods": "GET",
+    "access-control-allow-headers": "Origin, X-Requested-With, Content-Type, Accept",
+    "access-control-max-age": "86400",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "vary": "Accept-Encoding",
+    "Server": "cloudflare",
+    "platform": "hostinger",
+    "panel": "hpanel",
+    "content-security-policy": "upgrade-insecure-requests",
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "x-turbo-charged-by": "LiteSpeed",
+    "cf-cache-status": "DYNAMIC",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=4me1pYdxYSyett2qNYHu3AhR0JJJ%2FnrLb5ISctugkytnClb4TbUihLJ5zePvBLBeIrW5DO7W%2Fr%2FGgSg5bLhe1eCiJo7ii95ZBJSruLyM9o0FruK%2FTDPaX2I%2BoOmsrrzy6Ksy4i5pVA%3D%3D\"}]}",
+    "CF-RAY": "a6cf0d816cdbcc1d-LHR"
+  },
+  "rate_limit_headers": {},
+  "transport_error": null,
+  "body": {
+    "response": "success",
+    "id": "1",
+    "name": "A-Bomb",
+    "intelligence": "38",
+    "strength": "100",
+    "speed": "17",
+    "durability": "80",
+    "power": "24",
+    "combat": "64"
+  }
+}
