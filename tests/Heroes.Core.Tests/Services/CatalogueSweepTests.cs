@@ -434,6 +434,61 @@ public class CatalogueSweepTests
         Assert.Equal("failed", rig.Absent()[5]);
     }
 
+    // Property (author decision (a), docs/decisions.md): ids far above the range in API answers are stored but never
+    // widen it, so a cycle still costs 8 letters, the in-range gap-fill and 5 probes, and max_known_id is unchanged.
+    [Fact]
+    public Task R1_1_FarIdsInAnswers_AreStored_ButDoNotWidenTheRange() =>
+        Gen.Select(CatalogueInRange, Gen.Select(Gen.Int[InitialMax + CatalogueSweep.SearchWindow + 1, int.MaxValue - 1], Name).Array[1, 3])
+        .SampleAsync(async (catalogue, far) =>
+        {
+            using var rig = new Rig();
+            rig.Api.Catalogue = new(catalogue);
+            foreach (var (id, name) in far) rig.Api.Catalogue[id] = name;
+            var steps = await rig.RunUntilIdle(maxSteps: 200);
+            Assert.IsType<SweepStep.Done>(steps[^1]);
+            Assert.Equal(InitialMax, rig.Store.Read(InitialMax).MaxKnownId);
+            Assert.True(rig.Api.Calls.Count <= Letters.Length + InitialMax + CatalogueSweep.ProbeWindow, $"{rig.Api.Calls.Count} calls");
+            foreach (var (id, name) in far.DistinctBy(f => f.Item1).Where(f => Letters.Any(l => f.Item2.Contains(l))))
+                Assert.Equal(rig.Api.Catalogue[id], rig.StoredHeroes()[id]);
+        }, iter: 40, seed: "0Fr4Id9Wd2Nq");
+
+    // Property: a probe that hits after misses leaves invalid rows for the probe ids it skipped, so gap-fill does not
+    // call them again in the same cycle, and the range moves to the hit.
+    [Fact]
+    public Task R1_1_AProbeHitAfterMisses_IsNotFollowedByRepeatCalls() =>
+        Gen.Select(CatalogueInRange, Gen.Int[2, CatalogueSweep.ProbeWindow], Gen.Bool).SampleAsync(async (catalogue, k, failSkipped) =>
+        {
+            using var rig = new Rig();
+            rig.Api.Catalogue = new(catalogue) { [InitialMax + k] = "xyz" };   // no search letter: only the probe finds it
+            if (failSkipped) rig.Api.FailingIds.Add(InitialMax + 1);
+            Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+            Assert.All(rig.Api.Calls.GroupBy(c => c), g => Assert.Single(g));
+            Assert.Equal(InitialMax + k, rig.Store.Read(InitialMax).MaxKnownId);
+            for (var id = InitialMax + 1; id < InitialMax + k; id++) Assert.Equal("invalid", rig.Absent()[id]);
+        }, iter: 30, seed: "0Pb7Hm3Sk1Xr");
+
+    [Theory]
+    [InlineData(CatalogueSweep.SearchWindow, true)]
+    [InlineData(CatalogueSweep.SearchWindow + 1, false)]
+    public async Task R1_1_ASearchHit_WidensTheRange_OnlyWithinTheWindow(int above, bool widens)
+    {
+        using var rig = new Rig();
+        rig.Api.Catalogue = new() { [1] = "Abe", [InitialMax + above] = "Ann" };
+        Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+        Assert.Equal(widens ? InitialMax + above : InitialMax, rig.Store.Read(InitialMax).MaxKnownId);
+        Assert.Equal("Ann", rig.StoredHeroes()[InitialMax + above]);
+    }
+
+    [Fact]
+    public async Task R1_1_AnIdAnsweredWithAFarId_DoesNotWidenTheRange()
+    {
+        using var rig = new Rig();
+        rig.Api.Catalogue = new() { [1] = "Abe", [int.MaxValue - 1] = "Zzz" };
+        rig.Api.WrongIdAnswers[5] = int.MaxValue - 1;
+        Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle(maxSteps: 200))[^1]);
+        Assert.Equal(InitialMax, rig.Store.Read(InitialMax).MaxKnownId);
+    }
+
     [Fact]
     public async Task R1_1_ProbeFindsAHeroAboveTheRange_WhoseNameHasNoneOfTheLetters()
     {

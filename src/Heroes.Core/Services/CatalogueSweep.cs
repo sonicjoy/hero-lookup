@@ -43,6 +43,9 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
     static readonly long MinPauseMs = (long)TimeSpan.FromMinutes(1).TotalMilliseconds;
     static readonly long MaxPauseMs = (long)TimeSpan.FromMinutes(30).TotalMilliseconds;
 
+    /// <summary>A search hit widens the range only when its id is at most this far above max_known_id.</summary>
+    public const int SearchWindow = 100;
+
     enum Phase { Letter, GapFill, Probe }
 
     /// <summary>The next id to probe, or null when it would pass <see cref="int.MaxValue"/>.</summary>
@@ -116,7 +119,15 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
         {
             writes.AddRange([(Kv.PauseMs, "0"), (Kv.LastSuccessAt, Str(nowMs)), (Kv.PausedUntil, null)]);
             if (state.Updates == UpdateState.Paused) writes.Add((Kv.Updates, UpdateState.Ok));
-            if (found.Count > 0 && found.Max(h => h.Id) is var top && top > state.MaxKnownId) writes.Add((Kv.MaxKnownId, Str(top)));
+            // Only an answered probe, or a search hit at most SearchWindow above the range, widens it (author decision (a)):
+            // any other id in an answer is stored but never makes gap-fill walk toward it.
+            var widenTo = phase switch
+            {
+                Phase.Probe when idAnswered => id,
+                Phase.Letter => found.Select(h => h.Id).Where(i => i > state.MaxKnownId && i <= (long)state.MaxKnownId + SearchWindow).DefaultIfEmpty(0).Max(),
+                _ => 0,
+            };
+            if (widenTo > state.MaxKnownId) writes.Add((Kv.MaxKnownId, Str(widenTo)));
         }
 
         switch (phase)
@@ -129,6 +140,14 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
                 store.MarkAbsent(id, result is ApiResult.Invalid ? "invalid" : "failed", nowMs);
                 break;
             case Phase.Probe:
+                // The probe ids this hit skipped were misses: record them as invalid so gap-fill doesn't call them again
+                // this cycle (they are checked again next cycle). An id that already holds a hero is left alone.
+                if (idAnswered && id > state.MaxKnownId + 1)
+                {
+                    var skipped = Enumerable.Range(state.MaxKnownId + 1, id - state.MaxKnownId - 1).ToList();
+                    var stored = (await heroes.GetByIdsAsync(skipped, ct)).Select(h => h.Id).ToHashSet();
+                    foreach (var miss in skipped.Where(i => !stored.Contains(i))) store.MarkAbsent(miss, "invalid", nowMs);
+                }
                 writes.Add((Kv.ProbesDone, idAnswered ? null : Str(state.ProbesDone + 1)));
                 break;
         }
