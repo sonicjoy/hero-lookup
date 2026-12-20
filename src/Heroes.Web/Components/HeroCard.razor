@@ -7,7 +7,7 @@
     <div class="art">
         @if (ImageIndex.UrlFor(Hero.Id) is { } url)
         {
-            <img src="@url" alt="@Hero.Name" loading="lazy" onerror="this.onerror=null;this.src='placeholder/placeholder-lg.jpg'" />
+            <img src="@url" alt="@Hero.Name" onerror="this.onerror=null;this.src='placeholder/placeholder-lg.jpg'" />
         }
         else
         {
