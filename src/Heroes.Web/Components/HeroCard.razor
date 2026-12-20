@@ -52,7 +52,7 @@
         @if (SameFullName.Count > 0)
         {
             <p class="same">Same full name: @foreach (var alias in SameFullName)
-                {@(alias == SameFullName[0] ? "" : ", ")<a href="@LinkFor(alias.Id)">@alias.Name #@alias.Id</a>}</p>
+                {@(alias.Id == SameFullName[0].Id ? "" : ", ")<a href="@LinkFor(alias.Id)">@alias.Name #@alias.Id</a>}</p>
         }
     </footer>
 </article>

@@ -86,7 +86,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .hero-card.align-good { --frame: var(--good); }
 .hero-card.align-bad { --frame: var(--bad); }
 
-.hero-card .art { position: relative; padding-top: 3rem; border-radius: 10px 10px 0 0; overflow: hidden; background: #0d0d0d; }
+.hero-card .art { position: relative; padding-top: 3rem; min-height: 300px; border-radius: 10px 10px 0 0; overflow: hidden; background: #0d0d0d; }
 /* The whole picture, never cropped: its own proportions, capped in height and letterboxed on the dark card. */
 .hero-card .art img { width: 100%; height: auto; max-height: 440px; object-fit: contain; display: block; }
 .hero-card figure { margin: 0; }
@@ -109,7 +109,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
     border: 2px solid var(--frame); border-radius: 4px;
 }
 
-.hero-card .text-box { position: relative; margin: .5rem; padding: .5rem .7rem .6rem; background: #232323; border: 1px solid var(--frame); border-radius: 4px; }
+.hero-card .text-box { margin: .5rem; padding: .5rem .7rem .6rem; background: #232323; border: 1px solid var(--frame); border-radius: 4px; }
 .hero-card .full-name { margin: 0 0 .35rem; font-size: .9rem; font-family: Georgia, "Times New Roman", serif; font-style: italic; }
 .hero-card dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .05rem .6rem; margin: 0; font-size: .8rem; }
 .hero-card dt { color: #b9b4a8; }
@@ -118,7 +118,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .hero-card dl.stats dt { grid-row: 1; font-size: .7rem; letter-spacing: .05em; }
 .hero-card dl.stats dd { grid-row: 2; font-weight: 700; }
 .hero-card abbr { text-decoration: none; }
-
 
 .hero-card footer { padding: .2rem .8rem .5rem; font-size: .75rem; color: #b9b4a8; }
 .hero-card footer p { margin: .2rem 0; }

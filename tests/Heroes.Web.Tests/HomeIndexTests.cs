@@ -153,6 +153,7 @@ public sealed class HomeIndexTests : IDisposable
         Assert.Equal(100, Rows(page).Count);
         Assert.Equal("/?letter=b&page=2&open=5", Href(page, "nav.pages a"));
         Assert.Equal("/?letter=b&page=1", Href(await Get("/?letter=b&page=9"), ".not-found a"));
+        Assert.Equal("/?page=1", Href(await Get("/?letter=zz&page=9"), ".not-found a"));
     }
 
     [Fact]
