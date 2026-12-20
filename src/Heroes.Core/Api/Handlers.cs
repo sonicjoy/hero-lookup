@@ -1,0 +1,109 @@
+using System.Net;
+using System.Text;
+
+namespace Heroes.Core.Api;
+
+/// <summary>Builds the handler chain: Timeout → Token → Fault/Fixture (Fixtures mode) or the real handler (Live mode).</summary>
+public static class HeroApiHttp
+{
+    public static readonly Uri BaseAddress = new("https://superheroapi.com/api/");
+    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>No IHttpClientFactory, so no HttpClient logging handlers ever see the token.</summary>
+    public static HttpClient CreateClient(SuperheroApiOptions options, TimeProvider time, HttpMessageHandler? live = null)
+    {
+        HttpMessageHandler inner = options.IsLive
+            ? live ?? new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }
+            : new FaultFixtureHandler(options.Fault, time);
+        var chain = new TimeoutHandler(time) { InnerHandler = new TokenHandler(options.EffectiveToken ?? "") { InnerHandler = inner } };
+        return new HttpClient(chain) { BaseAddress = BaseAddress, Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+    }
+}
+
+/// <summary>Cancels the call after 10 s on <see cref="TimeProvider"/>, and reports it as <see cref="TimeoutException"/>.</summary>
+public sealed class TimeoutHandler(TimeProvider time) : DelegatingHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        using var timer = new CancellationTokenSource(HeroApiHttp.Timeout, time);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timer.Token);
+        try
+        {
+            var response = await base.SendAsync(request, linked.Token);
+            await response.Content.LoadIntoBufferAsync(linked.Token);
+            return response;
+        }
+        catch (OperationCanceledException) when (timer.IsCancellationRequested && !ct.IsCancellationRequested)
+        {
+            throw new TimeoutException("The API call timed out.");
+        }
+    }
+}
+
+/// <summary>The only code that sees the token: inserts it after <c>/api/</c> and restores the token-free URI in <c>finally</c>.</summary>
+public sealed class TokenHandler(string token) : DelegatingHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        var original = request.RequestUri!;
+        var relative = HeroApiHttp.BaseAddress.MakeRelativeUri(original).OriginalString;
+        request.RequestUri = new Uri(HeroApiHttp.BaseAddress, Uri.EscapeDataString(token) + "/" + relative);
+        try
+        {
+            return await base.SendAsync(request, ct);
+        }
+        finally
+        {
+            request.RequestUri = original;
+        }
+    }
+}
+
+/// <summary>
+/// Fixtures mode: checks the token is the sentinel, applies <c>SuperheroApi:Fault</c>, then serves the recorded bodies.
+/// Routes match the path after <c>/api/{token}/</c>.
+/// </summary>
+public sealed class FaultFixtureHandler : HttpMessageHandler
+{
+    readonly string fault;
+    readonly TimeProvider time;
+    readonly Lazy<IReadOnlyDictionary<int, string>> heroes = new(RecordedFixtures.HeroesById);
+
+    public FaultFixtureHandler(string fault, TimeProvider time)
+    {
+        if (!SuperheroApiOptions.Faults.Contains(fault))
+            throw new InvalidOperationException($"SuperheroApi:Fault must be one of {string.Join(", ", SuperheroApiOptions.Faults)}.");
+        (this.fault, this.time) = (fault, time);
+    }
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        var segments = request.RequestUri!.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.UnescapeDataString).ToArray();
+        if (segments is not ["api", var token, .. var rest] || rest.Length == 0)
+            throw new InvalidOperationException("Fixtures: unexpected path shape.");
+        if (token != SuperheroApiOptions.FixturesSentinelToken)
+            return Ok(RecordedFixtures.Body("bad_token.json"));
+
+        switch (fault)
+        {
+            case "timeout":
+                await Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, time, ct);
+                break;
+            case "error_body": return Ok("""{"response":"error","error":"unexpected"}""");
+            case "bad_json": return Ok("""{"response":"succ""");
+            case "html": return Ok("<html><body><h1>Just a moment...</h1></body></html>");
+            case "http_429": return new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+            case "http_503": return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+            case "access_denied": return Ok(RecordedFixtures.Body("bad_token.json"));
+        }
+
+        return rest switch
+        {
+            ["search", var letter] when RecordedFixtures.Letters.Contains(letter) => Ok(RecordedFixtures.Body(RecordedFixtures.LetterFile(letter))),
+            [var id] when int.TryParse(id, out var n) => Ok(heroes.Value.TryGetValue(n, out var body) ? body : RecordedFixtures.Body("id_0_invalid.json")),
+            _ => throw new InvalidOperationException("Fixtures: no recorded response for this path."),
+        };
+    }
+
+    static HttpResponseMessage Ok(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+}

@@ -11,7 +11,7 @@ namespace Heroes.E2E.Harness;
 /// </summary>
 public sealed class WebHost : WebApplicationFactory<WebMarker>
 {
-    public const string SentinelToken = "SENTINEL-TOKEN-7f3c9a1e";
+    public const string SentinelToken = Heroes.Core.Api.SuperheroApiOptions.FixturesSentinelToken;
 
     public string Folder { get; } = Path.Combine(Path.GetTempPath(), "heroes-e2e", Guid.NewGuid().ToString("N"));
     public string DatabasePath => Path.Combine(Folder, "heroes.db");

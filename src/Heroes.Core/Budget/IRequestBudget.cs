@@ -8,6 +8,8 @@ public interface IRequestBudget
 
     /// <summary>Records how a reserved request ended.</summary>
     Task CompleteAsync(long id, string outcome, long durationMs, int heroesReturned, CancellationToken ct = default);
+
+    BudgetUsage GetUsage();
 }
 
 public abstract record Reservation
@@ -26,3 +28,6 @@ public static class BudgetLimits
     public const long MinuteMs = 60_000;
     public const long DayMs = 86_400_000;
 }
+
+/// <summary>What /health shows: units used in each window, and when the oldest row leaves it.</summary>
+public sealed record BudgetUsage(int MinuteUsed, int DayUsed, DateTimeOffset? MinuteFreesAt, DateTimeOffset? DayFreesAt);

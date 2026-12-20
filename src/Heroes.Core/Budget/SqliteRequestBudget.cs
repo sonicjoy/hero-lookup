@@ -67,6 +67,24 @@ public sealed class SqliteRequestBudget(SqliteConnectionFactory connections, Tim
         return Task.CompletedTask;
     }
 
+    public BudgetUsage GetUsage()
+    {
+        var now = time.GetUtcNow().ToUnixTimeMilliseconds();
+        using var connection = connections.Open();
+        (int Used, DateTimeOffset? FreesAt) Window(long ms)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT IFNULL(SUM(units),0), MIN(at_ms) FROM api_calls WHERE at_ms > $from;";
+            cmd.Parameters.AddWithValue("$from", now - ms);
+            using var r = cmd.ExecuteReader();
+            r.Read();
+            return (r.GetInt32(0), r.IsDBNull(1) ? null : DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(1) + ms));
+        }
+        var minute = Window(BudgetLimits.MinuteMs);
+        var day = Window(BudgetLimits.DayMs);
+        return new BudgetUsage(minute.Used, day.Used, minute.FreesAt, day.FreesAt);
+    }
+
     /// <summary>
     /// When this window would have room for <paramref name="units"/>, or null if it has room now.
     /// A row at <c>a</c> counts while <c>now &lt; a + window</c>, so dropping the oldest rows until the rest fit frees the window at the last dropped row's <c>a + window</c>.
