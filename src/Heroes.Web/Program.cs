@@ -13,7 +13,7 @@ var sweep = new SweepOptions();
 builder.Configuration.GetSection(SweepOptions.Section).Bind(sweep);
 if (int.TryParse(builder.Configuration["Catalogue:MaxKnownId"], out var maxKnownId)) sweep.InitialMaxKnownId = maxKnownId;
 
-builder.Services.AddHeroesLookups(databasePath, readOnly: false);
+builder.Services.AddHeroesLookups(databasePath, readOnly: false, sweep.InitialMaxKnownId);
 builder.Services.AddHeroesSweep(api, sweep);
 if (sweep.Enabled) builder.Services.AddHostedService<SweepWorker>();
 builder.Services.AddRazorComponents();

@@ -16,10 +16,18 @@ public sealed record CatalogueStatus(
     /// <summary><c>paused</c> only while <see cref="PausedUntil"/> is in the future; <c>ok</c> otherwise. <c>denied</c> stays.</summary>
     public string UpdatesAt(DateTimeOffset now) => Updates switch
     {
-        "denied" => "denied",
-        "paused" when PausedUntil > now => "paused",
-        _ => "ok",
+        UpdateState.Denied => UpdateState.Denied,
+        UpdateState.Paused when PausedUntil > now => UpdateState.Paused,
+        _ => UpdateState.Ok,
     };
+}
+
+/// <summary>The values of the <c>updates</c> key.</summary>
+public static class UpdateState
+{
+    public const string Ok = "ok";
+    public const string Paused = "paused";
+    public const string Denied = "denied";
 }
 
 /// <summary>The <c>kv</c> keys.</summary>

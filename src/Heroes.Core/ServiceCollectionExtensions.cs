@@ -11,11 +11,12 @@ namespace Heroes.Core;
 public static class ServiceCollectionExtensions
 {
     /// <summary>Lookups only: the connection factory, repository and HeroService. Both hosts use this.</summary>
-    public static IServiceCollection AddHeroesLookups(this IServiceCollection services, string databasePath, bool readOnly)
+    public static IServiceCollection AddHeroesLookups(this IServiceCollection services, string databasePath, bool readOnly, int initialMaxKnownId)
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(new SqliteConnectionFactory(databasePath, readOnly));
-        services.AddSingleton<IHeroRepository, SqliteHeroRepository>();
+        services.AddSingleton<SweepStore>();
+        services.AddSingleton<IHeroRepository>(sp => new SqliteHeroRepository(sp.GetRequiredService<SqliteConnectionFactory>(), sp.GetRequiredService<SweepStore>(), initialMaxKnownId));
         services.AddSingleton<HeroService>();
         return services;
     }
@@ -29,7 +30,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IHeroApiClient>(sp => new HeroApiClient(
             HeroApiHttp.CreateClient(api, sp.GetRequiredService<TimeProvider>()), api,
             sp.GetRequiredService<IRequestBudget>(), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<HeroApiClient>>()));
-        services.AddSingleton<SweepStore>();
         services.AddSingleton<CatalogueSweep>();
         return services;
     }

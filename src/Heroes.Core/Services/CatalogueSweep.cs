@@ -28,18 +28,27 @@ public abstract record SweepStep
 /// </summary>
 public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, SweepStore store, SweepOptions options, ILogger<CatalogueSweep> logger)
 {
+    /// <summary>These 8 letters cover every name in akabab's data (measured 2026-12-20).</summary>
+    public static readonly string[] Letters = ["a", "o", "e", "i", "-", "u", "s", "q"];
     public const int ProbeWindow = 5;
     static readonly long MinPauseMs = (long)TimeSpan.FromMinutes(1).TotalMilliseconds;
     static readonly long MaxPauseMs = (long)TimeSpan.FromMinutes(30).TotalMilliseconds;
 
     enum Phase { Letter, GapFill, Probe }
 
+    /// <summary>The next id to probe, or null when it would pass <see cref="int.MaxValue"/>.</summary>
+    public static int? ProbeTarget(int maxKnownId, int probesDone)
+    {
+        var target = (long)maxKnownId + 1 + probesDone;
+        return target <= int.MaxValue ? (int)target : null;
+    }
+
     public async Task<SweepStep> RunOnceAsync(DateTimeOffset now, CancellationToken ct = default)
     {
         var nowMs = now.ToUnixTimeMilliseconds();
         var state = store.Read(options.InitialMaxKnownId);
 
-        if (state.Updates == "denied") return new SweepStep.Stopped();
+        if (state.Updates == UpdateState.Denied) return new SweepStep.Stopped();
         if (state.PausedUntilMs is { } until && until > nowMs) return new SweepStep.Waiting(DateTimeOffset.FromUnixTimeMilliseconds(until));
 
         var due = !state.Complete || state.SweepCompletedAtMs is null
@@ -48,7 +57,7 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
         if (!due) return new SweepStep.Done();
 
         // 1. Letter searches.
-        if (RecordedFixtures.Letters.FirstOrDefault(l => !state.LettersDone.Contains(l)) is { } letter)
+        if (Letters.FirstOrDefault(l => !state.LettersDone.Contains(l)) is { } letter)
             return await HandleAsync(state, nowMs, Phase.Letter, letter, 0, await api.SearchAsync(letter, ct), ct);
 
         // 2. Gap-fill: every id in range this cycle hasn't touched.
@@ -56,11 +65,8 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
             return await HandleAsync(state, nowMs, Phase.GapFill, null, gap, await api.GetAsync(gap, ct), ct);
 
         // 3. Probe the ids after max_known_id.
-        if (state.ProbesDone < ProbeWindow)
-        {
-            var probe = state.MaxKnownId + 1 + state.ProbesDone;
+        if (state.ProbesDone < ProbeWindow && ProbeTarget(state.MaxKnownId, state.ProbesDone) is { } probe)
             return await HandleAsync(state, nowMs, Phase.Probe, null, probe, await api.GetAsync(probe, ct), ct);
-        }
 
         // 4. Finish.
         store.Set((Kv.CatalogueComplete, "1"), (Kv.SweepCompletedAt, Str(nowMs)), (Kv.LettersDone, null), (Kv.ProbesDone, null));
@@ -70,67 +76,55 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
 
     async Task<SweepStep> HandleAsync(SweepState state, long nowMs, Phase phase, string? letter, int id, ApiResult result, CancellationToken ct)
     {
-        switch (result)
+        if (result is ApiResult.Refused refused)
         {
-            case ApiResult.Refused refused:
-                store.Set((Kv.Updates, "paused"), (Kv.PausedUntil, Str(refused.RetryAfter.ToUnixTimeMilliseconds())));
-                return new SweepStep.Waiting(refused.RetryAfter);
-
-            case ApiResult.Denied:
-                store.Set((Kv.Updates, "denied"));
-                logger.LogWarning("Sweep stopped: the API denied access");
-                return new SweepStep.Stopped();
-
-            case ApiResult.Failed failed:
-                {
-                    var pause = state.PauseMs <= 0 ? MinPauseMs : Math.Min(state.PauseMs * 2, MaxPauseMs);
-                    var until = nowMs + pause;
-                    var writes = new List<(string, string?)>
-                {
-                    (Kv.Updates, "paused"), (Kv.PausedUntil, Str(until)), (Kv.PauseMs, Str(pause)), (Kv.LastFailureKind, failed.Kind),
-                };
-                    switch (phase)
-                    {
-                        // One call per letter a cycle: gap-fill fetches whatever this letter would have returned.
-                        case Phase.Letter: writes.Add((Kv.LettersDone, Join(state.LettersDone, letter!))); break;
-                        case Phase.GapFill: store.MarkAbsent(id, "failed", nowMs); break;
-                        case Phase.Probe: writes.Add((Kv.ProbesDone, Str(state.ProbesDone + 1))); break;
-                    }
-                    store.Set([.. writes]);
-                    logger.LogWarning("Sweep {Phase} {Target} failed ({Kind}); paused for {PauseMinutes} min", phase, letter ?? Str(id), failed.Kind, pause / 60_000);
-                    return new SweepStep.Waiting(DateTimeOffset.FromUnixTimeMilliseconds(until));
-                }
+            store.Set((Kv.Updates, UpdateState.Paused), (Kv.PausedUntil, Str(refused.RetryAfter.ToUnixTimeMilliseconds())));
+            return new SweepStep.Waiting(refused.RetryAfter);
+        }
+        if (result is ApiResult.Denied)
+        {
+            store.Set((Kv.Updates, UpdateState.Denied));
+            logger.LogWarning("Sweep stopped: the API denied access");
+            return new SweepStep.Stopped();
         }
 
-        var success = new List<(string, string?)> { (Kv.PauseMs, "0"), (Kv.LastSuccessAt, Str(nowMs)), (Kv.PausedUntil, null) };
-        if (state.Updates == "paused") success.Add((Kv.Updates, "ok"));
-        var found = result as ApiResult.Found;
-        if (found is { Heroes.Count: > 0 })
+        var found = (result as ApiResult.Found)?.Heroes ?? [];
+        if (found.Count > 0) await heroes.UpsertAsync(found, ct);
+        // An /id call counts as answered only by a hero with that id; anything else leaves the id untouched, so mark it.
+        var idAnswered = found.Any(h => h.Id == id);
+        var failed = result as ApiResult.Failed;
+
+        var writes = new List<(string, string?)>();
+        long? pauseUntil = null;
+        if (failed is not null)
         {
-            await heroes.UpsertAsync(found.Heroes, ct);
-            var top = found.Heroes.Max(h => h.Id);
-            if (top > state.MaxKnownId) success.Add((Kv.MaxKnownId, Str(top)));
+            var pause = state.PauseMs <= 0 ? MinPauseMs : Math.Min(state.PauseMs * 2, MaxPauseMs);
+            pauseUntil = nowMs + pause;
+            writes.AddRange([(Kv.Updates, UpdateState.Paused), (Kv.PausedUntil, Str(pauseUntil.Value)), (Kv.PauseMs, Str(pause)), (Kv.LastFailureKind, failed.Kind)]);
+            logger.LogWarning("Sweep paused for {PauseMinutes} min after {Kind}", pause / 60_000, failed.Kind);
+        }
+        else
+        {
+            writes.AddRange([(Kv.PauseMs, "0"), (Kv.LastSuccessAt, Str(nowMs)), (Kv.PausedUntil, null)]);
+            if (state.Updates == UpdateState.Paused) writes.Add((Kv.Updates, UpdateState.Ok));
+            if (found.Count > 0 && found.Max(h => h.Id) is var top && top > state.MaxKnownId) writes.Add((Kv.MaxKnownId, Str(top)));
         }
 
         switch (phase)
         {
             case Phase.Letter:
-                success.Add((Kv.LettersDone, Join(state.LettersDone, letter!)));
+                // One call per letter a cycle, even when it fails: gap-fill fetches whatever it would have returned.
+                writes.Add((Kv.LettersDone, Join(state.LettersDone, letter!)));
                 break;
-            case Phase.GapFill when found is { Heroes.Count: > 0 }:
-                break;
-            case Phase.GapFill:
+            case Phase.GapFill when !idAnswered:
                 store.MarkAbsent(id, result is ApiResult.Invalid ? "invalid" : "failed", nowMs);
                 break;
-            case Phase.Probe when found is { Heroes.Count: > 0 }:
-                success.Add((Kv.ProbesDone, null));
-                break;
             case Phase.Probe:
-                success.Add((Kv.ProbesDone, Str(state.ProbesDone + 1)));
+                writes.Add((Kv.ProbesDone, idAnswered ? null : Str(state.ProbesDone + 1)));
                 break;
         }
-        store.Set([.. success]);
-        return new SweepStep.Called();
+        store.Set([.. writes]);
+        return pauseUntil is { } p ? new SweepStep.Waiting(DateTimeOffset.FromUnixTimeMilliseconds(p)) : new SweepStep.Called();
     }
 
     static string Join(IReadOnlyList<string> done, string letter) => string.Join(",", done.Append(letter));

@@ -9,11 +9,14 @@ public static class HeroApiHttp
     public static readonly Uri BaseAddress = new("https://superheroapi.com/api/");
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>No redirects: a redirect is an upstream request nobody reserved, and could carry the token to another host. A 3xx is <c>http_other</c>.</summary>
+    public static SocketsHttpHandler LiveHandler() => new() { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false };
+
     /// <summary>No IHttpClientFactory, so no HttpClient logging handlers ever see the token.</summary>
     public static HttpClient CreateClient(SuperheroApiOptions options, TimeProvider time, HttpMessageHandler? live = null)
     {
         HttpMessageHandler inner = options.IsLive
-            ? live ?? new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }
+            ? live ?? LiveHandler()
             : new FaultFixtureHandler(options.Fault, time);
         var chain = new TimeoutHandler(time) { InnerHandler = new TokenHandler(options.EffectiveToken ?? "") { InnerHandler = inner } };
         return new HttpClient(chain) { BaseAddress = BaseAddress, Timeout = System.Threading.Timeout.InfiniteTimeSpan };

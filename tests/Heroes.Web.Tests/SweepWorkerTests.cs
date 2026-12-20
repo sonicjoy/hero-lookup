@@ -23,4 +23,8 @@ public class SweepWorkerTests
     [Fact]
     public void R1_2_ADelayInThePast_IsZero() =>
         Assert.Equal(TimeSpan.Zero, SweepWorker.DelayFor(new SweepStep.Waiting(Now.AddMinutes(-1)), null, Now, Ttl));
+
+    [Fact]
+    public void R1_5_RepeatedErrors_DoubleTheDelay_FromOneToThirtyMinutes() =>
+        Assert.Equal([1, 2, 4, 8, 16, 30, 30], Enumerable.Range(1, 7).Select(n => SweepWorker.DelayAfterError(n).TotalMinutes));
 }

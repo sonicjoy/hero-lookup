@@ -52,7 +52,7 @@ public class HeroApiClientTests
             return (long)cmd.ExecuteScalar()!;
         }
 
-        public void Dispose() { Client.ToString(); db.Dispose(); }
+        public void Dispose() => db.Dispose();
     }
 
     static Type Expected(string fault) => fault switch
@@ -120,10 +120,28 @@ public class HeroApiClientTests
     }
 
     [Fact]
-    public async Task R1_6_WrongToken_IsDenied()
+    public async Task R1_6_FixturesMode_IgnoresAConfiguredToken_AndSendsTheSentinel()
     {
-        using var rig = Rig.Fixtures(token: "not-the-sentinel");
-        Assert.IsType<ApiResult.Denied>(await rig.Call(api => api.SearchAsync("a")));
+        // A real token in user secrets must not reach the fixture handler: Fixtures mode always uses the sentinel.
+        using var rig = Rig.Fixtures(token: "a-real-looking-token");
+        Assert.IsType<ApiResult.Found>(await rig.Call(api => api.GetAsync(1)));
+    }
+
+    [Fact]
+    public async Task R1_6_FixtureHandler_AnswersAWrongTokenWithAccessDenied()
+    {
+        var handler = new TokenHandler("not-the-sentinel") { InnerHandler = new FaultFixtureHandler("none", TimeProvider.System) };
+        using var http = new HttpClient(handler) { BaseAddress = HeroApiHttp.BaseAddress };
+        var body = await http.GetStringAsync("search/a");
+        Assert.IsType<Envelope.Denied>(ApiEnvelope.Parse(body));
+    }
+
+    [Fact]
+    public void R1_2_LiveHandler_FollowsNoRedirects()
+    {
+        // A redirect would be an extra upstream request that was never reserved, and could carry the token to another host.
+        using var handler = HeroApiHttp.LiveHandler();
+        Assert.False(handler.AllowAutoRedirect);
     }
 
     [Fact]

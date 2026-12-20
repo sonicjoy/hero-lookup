@@ -12,8 +12,8 @@ public sealed class SqliteRequestBudget(SqliteConnectionFactory connections, Tim
     const string Reserve = """
         INSERT INTO api_calls(at_ms, kind, target, units)
         SELECT $now, $kind, $target, $units
-        WHERE (SELECT IFNULL(SUM(units),0) FROM api_calls WHERE at_ms > $now - 60000) + $units <= 10
-          AND (SELECT IFNULL(SUM(units),0) FROM api_calls WHERE at_ms > $now - 86400000) + $units <= 500;
+        WHERE (SELECT IFNULL(SUM(units),0) FROM api_calls WHERE at_ms > $now - $minuteMs) + $units <= $perMinute
+          AND (SELECT IFNULL(SUM(units),0) FROM api_calls WHERE at_ms > $now - $dayMs) + $units <= $perDay;
         """;
 
     public Task<Reservation> TryReserveAsync(string kind, string target, int units = 1, CancellationToken ct = default)
@@ -31,6 +31,10 @@ public sealed class SqliteRequestBudget(SqliteConnectionFactory connections, Tim
         insert.Parameters.AddWithValue("$kind", kind);
         insert.Parameters.AddWithValue("$target", target);
         insert.Parameters.AddWithValue("$units", units);
+        insert.Parameters.AddWithValue("$perMinute", BudgetLimits.PerMinute);
+        insert.Parameters.AddWithValue("$perDay", BudgetLimits.PerDay);
+        insert.Parameters.AddWithValue("$minuteMs", BudgetLimits.MinuteMs);
+        insert.Parameters.AddWithValue("$dayMs", BudgetLimits.DayMs);
         long changes, rowId;
         using (var r = insert.ExecuteReader())
         {

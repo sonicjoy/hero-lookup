@@ -10,6 +10,7 @@ public sealed class SweepWorker(CatalogueSweep sweep, SweepStore store, SweepOpt
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        var errors = 0;
         while (!stoppingToken.IsCancellationRequested)
         {
             TimeSpan delay;
@@ -22,6 +23,7 @@ public sealed class SweepWorker(CatalogueSweep sweep, SweepStore store, SweepOpt
                     logger.LogWarning("Sweep stopped; restart Heroes.Web after fixing the token to resume");
                     return;
                 }
+                errors = 0;
                 delay = DelayFor(step, store.Read(options.InitialMaxKnownId).SweepCompletedAtMs, now, options.Ttl);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -31,11 +33,15 @@ public sealed class SweepWorker(CatalogueSweep sweep, SweepStore store, SweepOpt
             catch (Exception e)
             {
                 logger.LogError("Sweep iteration failed: {ErrorType}", e.GetType().Name);
-                delay = TimeSpan.FromMinutes(1);
+                delay = DelayAfterError(++errors);
             }
             await Task.Delay(delay, time, stoppingToken).ContinueWith(_ => { }, TaskScheduler.Default);
         }
     }
+
+    /// <summary>After an unexpected error (the database, say), 1 minute doubling to 30, like an API failure's pause.</summary>
+    public static TimeSpan DelayAfterError(int consecutiveErrors) =>
+        TimeSpan.FromMinutes(Math.Min(30, Math.Pow(2, Math.Min(consecutiveErrors, 6) - 1)));
 
     /// <summary>Called → 10 s; Waiting → until then; Done → until sweep_completed_at + Ttl.</summary>
     public static TimeSpan DelayFor(SweepStep step, long? sweepCompletedAtMs, DateTimeOffset now, TimeSpan ttl)

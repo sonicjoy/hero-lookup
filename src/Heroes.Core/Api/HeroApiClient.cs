@@ -6,7 +6,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Heroes.Core.Api;
 
-/// <summary>Reserves budget, calls the API, completes the reservation and logs one line. Never throws, except on the caller's cancellation.</summary>
+/// <summary>Reserves budget, calls the API, completes the reservation and logs one line. Every API or transport failure
+/// becomes a result; the caller's cancellation and a failure of the budget's own database still throw.</summary>
 public sealed class HeroApiClient(HttpClient http, SuperheroApiOptions options, IRequestBudget budget, TimeProvider time, ILogger<HeroApiClient> logger) : IHeroApiClient
 {
     public Task<ApiResult> SearchAsync(string letter, CancellationToken ct = default) =>

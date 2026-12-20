@@ -16,11 +16,11 @@ public class HeroServiceTests
         public SqliteHeroRepository Repository { get; }
         public HeroService Service { get; }
 
-        public Rig()
+        public Rig(int initialMaxKnownId = Kv.DefaultMaxKnownId)
         {
             var connections = new SqliteConnectionFactory(db.DbPath);
             SchemaInitializer.Initialize(connections);
-            Repository = new SqliteHeroRepository(connections);
+            Repository = new SqliteHeroRepository(connections, new SweepStore(connections), initialMaxKnownId);
             Service = new HeroService(Repository);
         }
 
@@ -121,6 +121,25 @@ public class HeroServiceTests
         Assert.Equal(1, (await rig.Service.SearchAsync("a", page)).Page);
     }
 
+    [Theory]
+    [InlineData(int.MaxValue)]
+    [InlineData(214748365)]   // (page - 1) * 20 overflows int here
+    public async Task R2_1_AHugePage_IsEmpty_NotPageOne(int page)
+    {
+        using var rig = await RecordedRig();
+        var result = await rig.Service.SearchAsync("", page);
+        Assert.Empty(result.Heroes);
+        Assert.Equal(732, result.Total);
+        Assert.Null(result.NextPage);
+    }
+
+    [Fact]
+    public async Task R1_4_Status_UsesTheConfiguredInitialMaxKnownId()
+    {
+        using var rig = new Rig(initialMaxKnownId: 30);
+        Assert.Equal(30, (await rig.Service.SearchAsync("", 1)).Status.MaxKnownId);
+    }
+
     [Fact]
     public async Task R1_4_Get_ReturnsFoundAndNotFound()
     {
@@ -175,7 +194,7 @@ public class HeroServiceTests
             cmd.CommandText = "INSERT INTO absent_ids(id, kind, checked_at) VALUES (5, 'failed', 1);";
             cmd.ExecuteNonQuery();
         }
-        await new SqliteHeroRepository(connections).UpsertAsync([TestHeroes.Make(5, "X")]);
+        await new SqliteHeroRepository(connections, new SweepStore(connections), Kv.DefaultMaxKnownId).UpsertAsync([TestHeroes.Make(5, "X")]);
         using var c2 = connections.Open();
         using var count = c2.CreateCommand();
         count.CommandText = "SELECT COUNT(*) FROM absent_ids;";

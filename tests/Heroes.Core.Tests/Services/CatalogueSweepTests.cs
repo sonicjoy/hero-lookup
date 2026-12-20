@@ -20,12 +20,23 @@ public class CatalogueSweepTests
         public Dictionary<int, string> Catalogue { get; set; } = [];
         public HashSet<int> FailingIds { get; } = [];
         public HashSet<string> FailingLetters { get; } = [];
+        public HashSet<int> EmptyIds { get; } = [];
+        public HashSet<int> NotFoundIds { get; } = [];
+        public Dictionary<int, int> WrongIdAnswers { get; } = [];
         public ApiResult? Override { get; set; }
         public List<string> Calls { get; } = [];
+        /// <summary>Simulates the process dying right after this call reaches the API, before anything is stored.</summary>
+        public int? CrashAtCall { get; set; }
+
+        void Record(string call)
+        {
+            Calls.Add(call);
+            if (Calls.Count == CrashAtCall) { CrashAtCall = null; throw new Crash(); }
+        }
 
         public Task<ApiResult> SearchAsync(string letter, CancellationToken ct = default)
         {
-            Calls.Add("search:" + letter);
+            Record("search:" + letter);
             if (Override is { } o) return Task.FromResult(o);
             if (FailingLetters.Contains(letter)) return Task.FromResult<ApiResult>(new ApiResult.Failed("http_503"));
             var found = Catalogue.Where(kv => kv.Value.ToLowerInvariant().Contains(letter)).Select(kv => Hero(kv.Key, kv.Value)).ToList();
@@ -34,13 +45,40 @@ public class CatalogueSweepTests
 
         public Task<ApiResult> GetAsync(int id, CancellationToken ct = default)
         {
-            Calls.Add("id:" + id);
+            Record("id:" + id);
             if (Override is { } o) return Task.FromResult(o);
             if (FailingIds.Contains(id)) return Task.FromResult<ApiResult>(new ApiResult.Failed("timeout"));
+            if (EmptyIds.Contains(id)) return Task.FromResult<ApiResult>(new ApiResult.Found([], 1));
+            if (NotFoundIds.Contains(id)) return Task.FromResult<ApiResult>(new ApiResult.NotFound());
+            if (WrongIdAnswers.TryGetValue(id, out var other)) return Task.FromResult<ApiResult>(new ApiResult.Found([Hero(other, Catalogue[other])], 0));
             return Task.FromResult<ApiResult>(Catalogue.TryGetValue(id, out var name) ? new ApiResult.Found([Hero(id, name)], 0) : new ApiResult.Invalid());
         }
 
         Hero Hero(int id, string name) => TestHeroes.Make(id, name, fetchedAtMs: clock.GetUtcNow().ToUnixTimeMilliseconds());
+    }
+
+    sealed class Crash : Exception;
+
+    /// <summary>The real repository, which can die just before its Nth upsert, or right after it commits (before the sweep's kv write).</summary>
+    sealed class CrashingRepository(IHeroRepository inner) : IHeroRepository
+    {
+        public int Upserts { get; private set; }
+        public int? CrashAtUpsert { get; set; }
+        public bool CrashBeforeCommit { get; set; }
+
+        public async Task UpsertAsync(IReadOnlyCollection<Hero> heroes, CancellationToken ct = default)
+        {
+            var crash = ++Upserts == CrashAtUpsert;
+            if (crash) CrashAtUpsert = null;
+            if (crash && CrashBeforeCommit) throw new Crash();
+            await inner.UpsertAsync(heroes, ct);
+            if (crash) throw new Crash();
+        }
+
+        public Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchAsync(string q, int offset, int limit, CancellationToken ct = default) => inner.SearchAsync(q, offset, limit, ct);
+        public Task<IReadOnlyList<Hero>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default) => inner.GetByIdsAsync(ids, ct);
+        public Task<IReadOnlyList<Hero>> GetByFullNameKeyAsync(string key, CancellationToken ct = default) => inner.GetByFullNameKeyAsync(key, ct);
+        public Task<CatalogueStatus> GetStatusAsync(CancellationToken ct = default) => inner.GetStatusAsync(ct);
     }
 
     sealed class Rig : IDisposable
@@ -49,7 +87,7 @@ public class CatalogueSweepTests
         public FakeTimeProvider Clock { get; } = new(T0);
         public FakeApi Api { get; }
         public SqliteConnectionFactory Connections { get; }
-        public SqliteHeroRepository Heroes { get; }
+        public CrashingRepository Heroes { get; }
         public SweepStore Store { get; }
         public SweepOptions Options { get; } = new() { InitialMaxKnownId = InitialMax };
 
@@ -58,8 +96,8 @@ public class CatalogueSweepTests
             Connections = new SqliteConnectionFactory(db.DbPath);
             SchemaInitializer.Initialize(Connections);
             Api = new FakeApi(Clock);
-            Heroes = new SqliteHeroRepository(Connections);
             Store = new SweepStore(Connections);
+            Heroes = new CrashingRepository(new SqliteHeroRepository(Connections, Store, InitialMax));
         }
 
         /// <summary>A new instance each time: the sweep keeps no state in memory, so this is also a restart.</summary>
@@ -81,6 +119,15 @@ public class CatalogueSweepTests
                 }
             }
             throw new Xunit.Sdk.XunitException("The sweep did not finish within the step bound.");
+        }
+
+        /// <summary>Runs until the armed crash fires (or the sweep idles), then disarms both crash points: the next call is a restart.</summary>
+        public async Task RunUntilCrash()
+        {
+            try { await RunUntilIdle(); }
+            catch (Crash) { }
+            Api.CrashAtCall = null;
+            Heroes.CrashAtUpsert = null;
         }
 
         public async Task<int> RunSteps(int count)
@@ -238,26 +285,83 @@ public class CatalogueSweepTests
             Assert.Equal(pauseBefore, rig.Kv(Model.Kv.PauseMs));
         }, iter: 40, seed: "0Rf5yN2xGh8J");
 
-    // S3: a restart after any prefix of a run reaches Finish with the same result.
+    // S3: the process dies at any point of a run (right after an API call, just before an upsert, or after an upsert
+    // but before the kv write);
+    // after a restart the sweep reaches Finish with the same heroes and absent_ids as an uninterrupted run, and the
+    // crash costs at most one repeated call.
     [Fact]
-    public Task R1_1_S3_RestartAfterAnyPrefix_ReachesFinish() =>
-        Gen.Select(CatalogueInRange, Gen.Int[0, 60], Gen.Int[1, InitialMax].Array[0, 3]).SampleAsync(async (catalogue, prefix, failing) =>
+    public Task R1_1_S3_ACrashAtAnyPoint_ThenRestart_SameResult_AtMostOneExtraCall() =>
+        Gen.Select(CatalogueInRange, Gen.Int[1, InitialMax].Array[0, 3], Gen.Int[0, 10_000], Gen.Int[0, 2]).SampleAsync(async (catalogue, failing, crashSeed, crashPoint) =>
         {
             using var reference = new Rig();
             reference.Api.Catalogue = catalogue;
             reference.Api.FailingIds.UnionWith(failing);
             await reference.RunUntilIdle();
+            var referenceCalls = reference.Api.Calls.Count;
 
             using var rig = new Rig();
             rig.Api.Catalogue = catalogue;
             rig.Api.FailingIds.UnionWith(failing);
-            await rig.RunSteps(prefix);
-            // Restart: every RunOnce uses a new CatalogueSweep, and nothing else carries over.
+            if (crashPoint > 0 && reference.Heroes.Upserts > 0)
+                (rig.Heroes.CrashAtUpsert, rig.Heroes.CrashBeforeCommit) = (1 + crashSeed % reference.Heroes.Upserts, crashPoint == 1);
+            else rig.Api.CrashAtCall = 1 + crashSeed % referenceCalls;
+
+            await rig.RunUntilCrash();
             Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+
             Assert.Equal(reference.StoredHeroes(), rig.StoredHeroes());
             Assert.Equal(reference.Absent(), rig.Absent());
             Assert.Equal("1", rig.Kv(Model.Kv.CatalogueComplete));
-        }, iter: 60, seed: "0Pz6cK1vYt3N");
+            Assert.InRange(rig.Api.Calls.Count, referenceCalls, referenceCalls + 1);
+        }, iter: 80, seed: "0Pz6cK1vYt3N");
+
+    [Fact]
+    public async Task R1_1_AnIdAnsweredWithAnotherId_IsCalledOnce_AndMarkedFailed()
+    {
+        using var rig = new Rig();
+        rig.Api.Catalogue = new() { [5] = "Xyz", [9] = "Abe" };
+        rig.Api.WrongIdAnswers[5] = 9;
+        Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+        Assert.Equal(1, rig.Api.Calls.Count(c => c == "id:5"));
+        Assert.Equal("failed", rig.Absent()[5]);
+    }
+
+    [Fact]
+    public async Task R1_1_AnIdWhoseRecordTheMapperSkipped_OrNotFound_WritesAFailedRow_AndKeepsTheOldHero()
+    {
+        using var rig = new Rig();
+        rig.Api.Catalogue = new() { [5] = "Xyz", [6] = "Zzz" };
+        await rig.RunUntilIdle();
+        rig.Api.EmptyIds.Add(5);
+        rig.Api.NotFoundIds.Add(6);
+        rig.MakeStale();
+        Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+        Assert.Equal(("failed", "failed"), (rig.Absent()[5], rig.Absent()[6]));
+        Assert.Equal(["Xyz", "Zzz"], rig.StoredHeroes().OrderBy(h => h.Key).Select(h => h.Value));
+    }
+
+    [Fact]
+    public async Task R1_1_AHugeIdFromTheApi_DoesNotStallGapFill()
+    {
+        using var rig = new Rig();
+        rig.Api.Catalogue = new() { [1] = "Abe", [int.MaxValue - 1] = "Bob" };
+        for (var i = 0; i < Letters.Length + 3; i++)
+        {
+            var step = Task.Run(() => rig.Sweep().RunOnceAsync(rig.Clock.GetUtcNow()));
+            Assert.True(step == await Task.WhenAny(step, Task.Delay(TimeSpan.FromSeconds(10))), $"step {i} took over 10 s");
+            if (await step is SweepStep.Waiting w) rig.Clock.SetUtcNow(w.Until); else rig.Clock.Advance(TimeSpan.FromSeconds(10));
+        }
+        Assert.Equal(["id:2", "id:3", "id:4"], rig.Api.Calls.Where(c => c.StartsWith("id:")));
+    }
+
+    [Theory]
+    [InlineData(732, 0, 733)]
+    [InlineData(int.MaxValue - 3, 1, int.MaxValue - 1)]
+    [InlineData(int.MaxValue - 3, 2, int.MaxValue)]
+    [InlineData(int.MaxValue - 3, 3, null)]
+    [InlineData(int.MaxValue, 0, null)]
+    public void R1_1_ProbeTarget_NeverOverflows(int maxKnownId, int probesDone, int? expected) =>
+        Assert.Equal(expected, CatalogueSweep.ProbeTarget(maxKnownId, probesDone));
 
     [Fact]
     public async Task R1_6_Denied_StopsTheSweep_AndStaysStopped()

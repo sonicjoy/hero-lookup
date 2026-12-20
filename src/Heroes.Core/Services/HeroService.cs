@@ -6,7 +6,7 @@ namespace Heroes.Core.Services;
 
 public sealed record HeroPage(IReadOnlyList<Hero> Heroes, int Total, int Page, CatalogueStatus Status)
 {
-    public int? NextPage => Page * HeroService.PageSize < Total ? Page + 1 : null;
+    public int? NextPage => (long)Page * HeroService.PageSize < Total ? Page + 1 : null;
 }
 
 public sealed record HeroLookup(IReadOnlyList<Hero> Heroes, IReadOnlyList<int> NotFound, CatalogueStatus Status);
@@ -22,7 +22,9 @@ public sealed class HeroService(IHeroRepository repository)
     {
         page = Math.Max(1, page);
         var capped = (query ?? "").Length > MaxQueryLength ? query![..MaxQueryLength] : query ?? "";
-        var (heroes, total) = await repository.SearchAsync(HeroMapper.NormaliseName(capped), (page - 1) * PageSize, PageSize, ct);
+        // In long, so a huge page number gives an empty page instead of wrapping round to page 1.
+        var offset = (int)Math.Min((long)(page - 1) * PageSize, int.MaxValue);
+        var (heroes, total) = await repository.SearchAsync(HeroMapper.NormaliseName(capped), offset, PageSize, ct);
         return new HeroPage(heroes, total, page, await repository.GetStatusAsync(ct));
     }
 

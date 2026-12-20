@@ -6,7 +6,7 @@ namespace Heroes.Core.Api;
 /// <summary>The API responses recorded before the build, embedded in Core. Each file is the spike recording wrapper; <see cref="Body"/> returns its body.</summary>
 public static class RecordedFixtures
 {
-    public static readonly string[] Letters = ["a", "o", "e", "i", "-", "u", "s", "q"];
+    public static readonly string[] Letters = Services.CatalogueSweep.Letters;
 
     public static string LetterFile(string letter) => letter == "-" ? "search_dash.json" : $"search_{letter}.json";
 

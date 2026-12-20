@@ -4,7 +4,8 @@ using Microsoft.Data.Sqlite;
 
 namespace Heroes.Core.Storage;
 
-public sealed class SqliteHeroRepository(SqliteConnectionFactory connections) : IHeroRepository
+/// <param name="initialMaxKnownId">The <c>Catalogue:MaxKnownId</c> setting, so the status reports the same range the sweep covers.</param>
+public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, SweepStore store, int initialMaxKnownId) : IHeroRepository
 {
     const string Columns = """
         id, name, name_norm, full_name, full_name_key, publisher, alignment, gender, race, height_cm, weight_kg,
@@ -84,33 +85,27 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections) : 
 
     public Task<CatalogueStatus> GetStatusAsync(CancellationToken ct = default)
     {
+        var state = store.Read(initialMaxKnownId);
         using var connection = connections.Open();
-        var kv = new Dictionary<string, string>();
-        using (var cmd = connection.CreateCommand())
-        {
-            cmd.CommandText = "SELECT key, value FROM kv;";
-            using var r = cmd.ExecuteReader();
-            while (r.Read()) kv[r.GetString(0)] = r.GetString(1);
-        }
         int Count(string sql)
         {
             using var cmd = connection.CreateCommand();
             cmd.CommandText = sql;
             return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
-        DateTimeOffset? Time(string key) => kv.TryGetValue(key, out var v) && long.TryParse(v, CultureInfo.InvariantCulture, out var ms) ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+        static DateTimeOffset? Time(long? ms) => ms is { } v ? DateTimeOffset.FromUnixTimeMilliseconds(v) : null;
 
         return Task.FromResult(new CatalogueStatus(
-            Updates: kv.GetValueOrDefault(Kv.Updates, "ok"),
-            PausedUntil: Time(Kv.PausedUntil),
+            Updates: state.Updates,
+            PausedUntil: Time(state.PausedUntilMs),
             HeroesCached: Count("SELECT COUNT(*) FROM heroes;"),
             IdsChecked: Count("SELECT COUNT(*) FROM (SELECT id FROM heroes UNION SELECT id FROM absent_ids);"),
-            MaxKnownId: kv.TryGetValue(Kv.MaxKnownId, out var max) && int.TryParse(max, CultureInfo.InvariantCulture, out var m) ? m : Kv.DefaultMaxKnownId,
-            Complete: kv.GetValueOrDefault(Kv.CatalogueComplete) == "1",
+            MaxKnownId: state.MaxKnownId,
+            Complete: state.Complete,
             FailedIds: Count("SELECT COUNT(*) FROM absent_ids WHERE kind = 'failed';"),
-            SweepCompletedAt: Time(Kv.SweepCompletedAt),
-            LastSuccessAt: Time(Kv.LastSuccessAt),
-            LastFailureKind: kv.GetValueOrDefault(Kv.LastFailureKind)));
+            SweepCompletedAt: Time(state.SweepCompletedAtMs),
+            LastSuccessAt: Time(state.LastSuccessAtMs),
+            LastFailureKind: state.LastFailureKind));
     }
 
     static IReadOnlyList<Hero> Read(SqliteCommand cmd)

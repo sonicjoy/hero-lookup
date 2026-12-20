@@ -96,10 +96,12 @@ public static partial class HeroMapper
         array.ValueKind == JsonValueKind.Array && array.GetArrayLength() == 2 && array[1].ValueKind == JsonValueKind.String
             ? array[1].GetString()!.Trim() : null;
 
-    static decimal Dec(string digits) => decimal.Parse(digits.Replace(",", ""), NumberStyles.Number, CultureInfo.InvariantCulture);
+    static decimal? Dec(string digits) =>
+        decimal.TryParse(digits.Replace(",", ""), NumberStyles.Number, CultureInfo.InvariantCulture, out var d) ? d : null;
 
-    static int? Positive(decimal value)
+    static int? Positive(decimal? maybe)
     {
+        if (maybe is not { } value) return null;
         if (value <= 0 || value > int.MaxValue) return null;
         var rounded = (int)Math.Round(value, MidpointRounding.AwayFromZero);
         return rounded > 0 ? rounded : null;
@@ -112,9 +114,8 @@ public static partial class HeroMapper
         Child(parent, name) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null;
 
     [GeneratedRegex(@"\s+")] private static partial Regex Whitespace();
-    [GeneratedRegex(@"^(\d{1,9}(?:\.\d{1,6})?) cm$")] private static partial Regex CmForm();
-    [GeneratedRegex(@"^(\d{1,9}(?:\.\d{1,6})?) meters$")] private static partial Regex MetresForm();
-    [GeneratedRegex(@"^(\d{1,9}(?:\.\d{1,6})?) kg$")] private static partial Regex KgForm();
-    private static Regex TonsForm() => TonsWithFraction();
-    [GeneratedRegex(@"^((?:\d{1,3}(?:,\d{3})+|\d{1,9})(?:\.\d{1,6})?) tons$")] private static partial Regex TonsWithFraction();
+    [GeneratedRegex(@"^([0-9]{1,9}(?:\.[0-9]{1,6})?) cm$")] private static partial Regex CmForm();
+    [GeneratedRegex(@"^([0-9]{1,9}(?:\.[0-9]{1,6})?) meters$")] private static partial Regex MetresForm();
+    [GeneratedRegex(@"^([0-9]{1,9}(?:\.[0-9]{1,6})?) kg$")] private static partial Regex KgForm();
+    [GeneratedRegex(@"^((?:[0-9]{1,3}(?:,[0-9]{3}){1,2}|[0-9]{1,9})(?:\.[0-9]{1,6})?) tons$")] private static partial Regex TonsForm();
 }

@@ -7,12 +7,12 @@ namespace Heroes.Core.Storage;
 /// <summary>The sweep's state in kv, read in one go.</summary>
 public sealed record SweepState(
     string Updates, long? PausedUntilMs, long PauseMs, IReadOnlyList<string> LettersDone, int ProbesDone,
-    bool Complete, int MaxKnownId, long? SweepCompletedAtMs);
+    bool Complete, int MaxKnownId, long? SweepCompletedAtMs, long? LastSuccessAtMs, string? LastFailureKind);
 
 /// <summary>The sweep's own reads and writes: kv, absent_ids, hero removal and the gap-fill candidate.</summary>
 public sealed class SweepStore(SqliteConnectionFactory connections)
 {
-    public SqliteConnectionFactory Connections { get; } = connections;
+    SqliteConnectionFactory Connections { get; } = connections;
 
     public SweepState Read(int initialMaxKnownId)
     {
@@ -20,14 +20,16 @@ public sealed class SweepStore(SqliteConnectionFactory connections)
         var kv = ReadKv(c);
         long? L(string key) => kv.TryGetValue(key, out var v) && long.TryParse(v, CultureInfo.InvariantCulture, out var n) ? n : null;
         return new SweepState(
-            kv.GetValueOrDefault(Kv.Updates, "ok"),
+            kv.GetValueOrDefault(Kv.Updates, UpdateState.Ok),
             L(Kv.PausedUntil),
             L(Kv.PauseMs) ?? 0,
             kv.TryGetValue(Kv.LettersDone, out var letters) && letters.Length > 0 ? letters.Split(',') : [],
             (int)(L(Kv.ProbesDone) ?? 0),
             kv.GetValueOrDefault(Kv.CatalogueComplete) == "1",
             (int)Math.Max(L(Kv.MaxKnownId) ?? initialMaxKnownId, initialMaxKnownId),
-            L(Kv.SweepCompletedAt));
+            L(Kv.SweepCompletedAt),
+            L(Kv.LastSuccessAt),
+            kv.GetValueOrDefault(Kv.LastFailureKind));
     }
 
     /// <summary>Writes several kv values in one transaction. A null value deletes the key.</summary>
@@ -44,11 +46,16 @@ public sealed class SweepStore(SqliteConnectionFactory connections)
     {
         using var c = Connections.Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "UPDATE kv SET value = 'ok' WHERE key = 'updates' AND value = 'denied';";
+        cmd.CommandText = "UPDATE kv SET value = $ok WHERE key = $key AND value = $denied;";
+        cmd.Parameters.AddWithValue("$ok", UpdateState.Ok);
+        cmd.Parameters.AddWithValue("$key", Kv.Updates);
+        cmd.Parameters.AddWithValue("$denied", UpdateState.Denied);
         cmd.ExecuteNonQuery();
     }
 
     /// <summary>
+    /// No ORDER BY: without one, SQLite runs a recursive CTE as a FIFO queue, so ids come out ascending and LIMIT 1
+    /// stops at the first untouched id. With ORDER BY it would build and sort every id up to max_known_id first.
     /// The lowest id in 1..<paramref name="maxKnownId"/> that this cycle hasn't touched: no heroes row fetched, and no
     /// absent_ids row checked, after <paramref name="boundaryMs"/> (the last sweep_completed_at, or 0).
     /// </summary>
@@ -61,7 +68,7 @@ public sealed class SweepStore(SqliteConnectionFactory connections)
             SELECT n FROM ids
             WHERE NOT EXISTS (SELECT 1 FROM heroes WHERE id = n AND fetched_at > $b)
               AND NOT EXISTS (SELECT 1 FROM absent_ids WHERE id = n AND checked_at > $b)
-            ORDER BY n LIMIT 1;
+            LIMIT 1;
             """;
         cmd.Parameters.AddWithValue("$max", maxKnownId);
         cmd.Parameters.AddWithValue("$b", boundaryMs);

@@ -32,6 +32,29 @@ public class HeroMapperExampleTests
         });
     }
 
+    static JsonElement Pair(string metric) => JsonDocument.Parse(JsonSerializer.Serialize(new[] { "x", metric })).RootElement.Clone();
+
+    [Theory]
+    [InlineData("\u0663 cm")]           // an Arabic-Indic digit: \d would match it, decimal.Parse wouldn't
+    [InlineData("\u0663\u0660 meters")]
+    public void R1_3_NonAsciiDigits_GiveAnUnknownHeight_NotAnException(string metric) => Assert.Null(HeroMapper.HeightCm(Pair(metric)));
+
+    [Theory]
+    [InlineData("1,000,000,000,000,000,000,000,000,000,000,000,000,000 tons")]
+    [InlineData("\u0663 kg")]
+    public void R1_3_OverlongOrNonAsciiWeights_AreUnknown_NotAnException(string metric) => Assert.Null(HeroMapper.WeightKg(Pair(metric)));
+
+    [Fact]
+    public void R1_3_ABadHeight_KeepsTheHero()
+    {
+        var json = RecordedFixtures.HeroesById()[1].Replace("\"203 cm\"", "\"\u0663 cm\"");
+        using var doc = JsonDocument.Parse(json);
+        var hero = HeroMapper.Map(doc.RootElement, Now);
+        Assert.NotNull(hero);
+        Assert.Null(hero.HeightCm);
+        Assert.Equal(441, hero.WeightKg);
+    }
+
     [Fact]
     public void R1_3_AHeight_ArrayOfOne_IsNull_Dagger198() => Assert.Null(H(198).HeightCm);
 

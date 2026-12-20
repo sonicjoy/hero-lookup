@@ -14,8 +14,9 @@ public sealed class SuperheroApiOptions
 
     public bool IsLive => string.Equals(Mode, "Live", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The token to send: the configured one, or the sentinel in Fixtures mode. Null in Live mode with no token.</summary>
-    public string? EffectiveToken => !string.IsNullOrWhiteSpace(Token) ? Token : IsLive ? null : FixturesSentinelToken;
+    /// <summary>The token to send: in Fixtures mode always the sentinel, so a real token never reaches the fixtures;
+    /// in Live mode the configured token, or null when there is none.</summary>
+    public string? EffectiveToken => !IsLive ? FixturesSentinelToken : string.IsNullOrWhiteSpace(Token) ? null : Token;
 
     public static readonly string[] Faults = ["none", "timeout", "error_body", "bad_json", "html", "http_429", "http_503", "access_denied"];
 }
