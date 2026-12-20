@@ -220,7 +220,7 @@ Every result carries a `catalogue` block with the same fields as `/health`, plus
 *   **The token:** only Heroes.Web reads it, and only the Token handler uses it.
     *   That handler inserts the token into the absolute URI and restores the token-free URI in `finally`.
     *   The HttpClient loggers are removed, and exceptions are wrapped without the URI.
-*   **Logging:** each call writes one log line: kind, target (a letter or an id), outcome, duration, heroes returned, and the budget left.
+*   **Logging:** each call writes one log line: kind, target (a letter or an id), outcome, duration, heroes returned, and the budget left. An `http_other` outcome also shows the HTTP status and, for a redirect, its target with the token replaced by `REDACTED` (decisions.md, 2026-12-20).
 *   **Modes:** Fixtures mode is the default everywhere, and Live mode must be set explicitly.
 
 ### Squad (OPT-SQUAD)

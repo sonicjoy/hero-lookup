@@ -21,6 +21,7 @@ The current sweep works on the API as recorded on 2026-12-20: the 8 letter searc
 
 ## Deferred
 
+*   **Redirect-target redaction covers the token's exact escaped form only** (any letter case). A `+` for a space, partial escaping or double encoding would get past it; that needs a token with reserved characters, and real tokens are alphanumeric. Next step: unescape each path and query segment fully before matching, or log the host only. Also: no test pins the log's structured `Outcome` field to `http_other`.
 *   **The spike hid a redirect:** Python's `urlopen` follows redirects, so the spike recorded 200s while `superheroapi.com/api/` was (or became) a 302 to `www.superheroapi.com/api.php/`. The first live run found it. A spike should turn redirects off, or log them, like the product does.
 
 *   **Tests:** mutation gates, a parallel linearizability test of the request budget, and model-based tests of the sweep. Three checks are tested only at their helpers: the post-start bound-address check (`LocalhostOnly.CheckBound`), redirects being off, and the worker's error backoff.
