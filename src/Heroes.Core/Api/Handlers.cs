@@ -8,6 +8,7 @@ public static class HeroApiHttp
 {
     public static readonly Uri BaseAddress = new("https://superheroapi.com/api/");
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    public const string UserAgent = "hero-lookup/1.0";
 
     /// <summary>No redirects: a redirect is an upstream request nobody reserved, and could carry the token to another host. A 3xx is <c>http_other</c>.</summary>
     public static SocketsHttpHandler LiveHandler() => new() { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false };
@@ -19,7 +20,11 @@ public static class HeroApiHttp
             ? live ?? LiveHandler()
             : new FaultFixtureHandler(options.Fault, time);
         var chain = new TimeoutHandler(time) { InnerHandler = new TokenHandler(options.EffectiveToken ?? "") { InnerHandler = inner } };
-        return new HttpClient(chain) { BaseAddress = BaseAddress, Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        var client = new HttpClient(chain) { BaseAddress = BaseAddress, Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        // The API redirects requests that carry no User-Agent (live run 2026-12-20: 302); these match what the spike sent.
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+        return client;
     }
 }
 

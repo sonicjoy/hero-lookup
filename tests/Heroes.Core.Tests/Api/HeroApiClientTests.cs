@@ -199,6 +199,22 @@ public class HeroApiClientTests
     }
 
     [Fact]
+    public async Task R1_5_EveryLiveCall_SendsUserAgentAndAccept()
+    {
+        // The API redirects requests without a User-Agent (live run 2026-12-20: 302); the spike's headers got 200.
+        var call = Gen.OneOf(Gen.OneOf("a", "o", "-", "q").Select(l => (Search: true, Letter: l, Id: 0)), Gen.Int[1, 800].Select(i => (Search: false, Letter: "", Id: i)));
+        await call.SampleAsync(async c =>
+        {
+            var live = new Recorder(HttpStatusCode.OK, """{"response":"success","results":[]}""");
+            using var rig = new Rig(new SuperheroApiOptions { Mode = "Live", Token = Sentinel }, live);
+            await rig.Call(api => c.Search ? api.SearchAsync(c.Letter) : api.GetAsync(c.Id));
+            var sent = live.Last!.Headers;
+            Assert.Equal("hero-lookup/1.0", sent.UserAgent.ToString());
+            Assert.Equal("application/json", Assert.Single(sent.Accept).MediaType);
+        }, iter: 20, seed: "0Ua9Hd2Ac7Pt");
+    }
+
+    [Fact]
     public async Task R1_6_TokenGoesInThePath_AndIsRemovedAfterTheCall()
     {
         var live = new Recorder(HttpStatusCode.OK, """{"response":"success","results":[]}""");
