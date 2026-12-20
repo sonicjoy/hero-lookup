@@ -581,7 +581,7 @@ Budget refusal isn't a fault. Tests produce it by seeding `api_calls`.
 | `SuperheroApi:Fault` | `none`, `timeout`, `error_body`, `bad_json`, `html`, `http_429`, `http_503` or `access_denied` |
 | `Sweep:Enabled`, `Sweep:Ttl`, `Catalogue:MaxKnownId` | true, 7 days, 732 |
 
-**Fixture routing.** These rules match the path after `/api/{token}/`. Files are embedded resources, and the handler returns the `body` from the spike recording wrapper.
+**Fixture routing.** These rules match the path after `/api.php/{token}/`. Files are embedded resources, and the handler returns the `body` from the spike recording wrapper.
 
 *   `search/{letter}` for the 8 letters returns the recorded file. `-` maps to `search_dash.json`.
 *   `{id}` returns the record with that id from the union of the letter files, using the flat `/id` body shape. If there is none, it returns the `invalid id` body.

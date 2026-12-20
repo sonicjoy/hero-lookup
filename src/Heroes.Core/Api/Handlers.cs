@@ -62,8 +62,14 @@ public sealed class TokenHandler(string token) : DelegatingHandler
         {
             var response = await base.SendAsync(request, ct);
             // A redirect target may echo the token; replace it here, the only place that knows it, so the client can log it.
+            // Matched case-insensitively, plain and escaped; a target that no longer parses afterwards is dropped.
             if (response.Headers.Location is { } location && token.Length > 0)
-                response.Headers.Location = new Uri(location.OriginalString.Replace(token, "REDACTED").Replace(Uri.EscapeDataString(token), "REDACTED"), UriKind.RelativeOrAbsolute);
+            {
+                var redacted = location.OriginalString
+                    .Replace(Uri.EscapeDataString(token), "REDACTED", StringComparison.OrdinalIgnoreCase)
+                    .Replace(token, "REDACTED", StringComparison.OrdinalIgnoreCase);
+                response.Headers.Location = Uri.TryCreate(redacted, UriKind.RelativeOrAbsolute, out var safe) ? safe : null;
+            }
             return response;
         }
         finally

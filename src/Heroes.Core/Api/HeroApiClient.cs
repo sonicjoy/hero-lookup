@@ -34,8 +34,10 @@ public sealed class HeroApiClient(HttpClient http, SuperheroApiOptions options, 
 
         var started = time.GetTimestamp();
         ApiResult result;
+        // Logged for http_other so a live failure can be diagnosed: the status number is never secret, and
+        // TokenHandler has already replaced the token in Location.
         int? status = null;
-        string? redirectTo = null;   // already token-free: TokenHandler replaces the token in Location   // logged for http_other, so a live failure can be diagnosed; the number is never secret
+        string? redirectTo = null;
         try
         {
             using var response = await http.GetAsync(relativeUri, ct);
@@ -72,8 +74,8 @@ public sealed class HeroApiClient(HttpClient http, SuperheroApiOptions options, 
 
         var usage = budget.GetUsage();
         logger.LogInformation(
-            "API {Kind} {Target}: {Outcome} in {DurationMs} ms, {Heroes} heroes; budget left {MinuteLeft}/min {DayLeft}/day",
-            kind, target, outcome == "http_other" && status is { } code ? (redirectTo is null ? $"{outcome} ({code})" : $"{outcome} ({code} → {redirectTo})") : outcome, duration, heroesReturned, BudgetLimits.PerMinute - usage.MinuteUsed, BudgetLimits.PerDay - usage.DayUsed);
+            "API {Kind} {Target}: {Outcome}{Detail} in {DurationMs} ms, {Heroes} heroes; budget left {MinuteLeft}/min {DayLeft}/day",
+            kind, target, outcome, outcome == "http_other" && status is { } code ? (redirectTo is null ? $" ({code})" : $" ({code} → {redirectTo})") : "", duration, heroesReturned, BudgetLimits.PerMinute - usage.MinuteUsed, BudgetLimits.PerDay - usage.DayUsed);
         if (result is ApiResult.Found { Skipped: > 0 } skipped)
             logger.LogWarning("API {Kind} {Target}: {Skipped} records skipped by the mapper", kind, target, skipped.Skipped);
         return result;

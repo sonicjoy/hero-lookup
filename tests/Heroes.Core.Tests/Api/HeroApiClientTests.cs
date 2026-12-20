@@ -232,6 +232,30 @@ public class HeroApiClientTests
         }, iter: 40, seed: "0Rd1rLc4t0n2");
     }
 
+    [Theory]
+    [InlineData("a/b+c d", "https://www.superheroapi.com/api.php/a%2Fb%2Bc%20d/search/a")]   // escaped
+    [InlineData("a/b+c d", "https://www.superheroapi.com/api.php/a%2fb%2bc%20d/search/a")]   // escaped, lower case
+    [InlineData("AbC123", "https://www.superheroapi.com/api.php/abc123/search/a")]              // case changed
+    public async Task R1_6_TokenHandler_RemovesEveryFormOfTheTokenFromLocation(string token, string location)
+    {
+        using var invoker = new HttpMessageInvoker(new TokenHandler(token) { InnerHandler = new Recorder(HttpStatusCode.Found, "", location: location) });
+        using var response = await invoker.SendAsync(new HttpRequestMessage(HttpMethod.Get, new Uri(HeroApiHttp.BaseAddress, "search/a")), CancellationToken.None);
+        var redacted = response.Headers.Location!.OriginalString;
+        Assert.Contains("REDACTED", redacted);
+        Assert.DoesNotContain(token, redacted, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Uri.EscapeDataString(token), redacted, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task R1_6_ALocationThatCantBeRedacted_IsDropped_AndTheStatusStillReturns()
+    {
+        // A numeric token that is also the port: replacing it leaves "host:REDACTED", which isn't a URI.
+        using var invoker = new HttpMessageInvoker(new TokenHandler("8080") { InnerHandler = new Recorder(HttpStatusCode.Found, "", location: "https://other.example:8080/api.php/8080/x") });
+        using var response = await invoker.SendAsync(new HttpRequestMessage(HttpMethod.Get, new Uri(HeroApiHttp.BaseAddress, "1")), CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Found, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+    }
+
     [Fact]
     public async Task R1_6_TokenGoesInThePath_AndIsRemovedAfterTheCall()
     {
