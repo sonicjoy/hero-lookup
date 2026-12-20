@@ -77,6 +77,8 @@ public class CatalogueSweepTests
 
         public Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchAsync(string q, int offset, int limit, CancellationToken ct = default) => inner.SearchAsync(q, offset, limit, ct);
         public Task<IReadOnlyList<Hero>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default) => inner.GetByIdsAsync(ids, ct);
+        public Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchByLetterAsync(char group, int offset, int limit, CancellationToken ct = default) => inner.SearchByLetterAsync(group, offset, limit, ct);
+        public Task<IReadOnlyDictionary<char, int>> LetterCountsAsync(CancellationToken ct = default) => inner.LetterCountsAsync(ct);
         public Task<(IReadOnlyList<Hero> Heroes, int Total, int ExcludedUnknown)> SearchByStatAsync(string q, string stat, int? min, bool sortByStat, int offset, int limit, CancellationToken ct = default) => inner.SearchByStatAsync(q, stat, min, sortByStat, offset, limit, ct);
         public Task<IReadOnlyList<Hero>> GetAllAsync(CancellationToken ct = default) => inner.GetAllAsync(ct);
         public Task<IReadOnlyList<Hero>> GetByFullNameKeyAsync(string key, CancellationToken ct = default) => inner.GetByFullNameKeyAsync(key, ct);

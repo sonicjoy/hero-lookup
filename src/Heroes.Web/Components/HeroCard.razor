@@ -2,42 +2,81 @@
 @using Heroes.Core.Model
 @using Heroes.Core.Services
 
-<div class="hero-card">
-    @if (ImageIndex.UrlFor(Hero.Id) is { } url)
-    {
-        <img src="@url" alt="@Hero.Name" loading="lazy" onerror="this.onerror=null;this.src='placeholder/placeholder-lg.jpg'" />
-    }
-    else
-    {
-        <figure>
-            <img src="placeholder/placeholder-lg.jpg" alt="" />
-            <figcaption>No image available</figcaption>
-        </figure>
-    }
-    <dl>
-        <dt>Gender</dt><dd>@Show(Hero.Gender)</dd>
-        <dt>Race</dt><dd>@Show(Hero.Race)</dd>
-        <dt>Height</dt><dd>@Show(Hero.HeightCm, "cm")</dd>
-        <dt>Weight</dt><dd>@Show(Hero.WeightKg, "kg")</dd>
-        <dt>Eye colour</dt><dd>@Show(Hero.EyeColour)</dd>
-        <dt>Hair colour</dt><dd>@Show(Hero.HairColour)</dd>
-    </dl>
-    <p class="age">Data from @StatusText.Date(Fetched) UTC (@StatusText.Age(Fetched, Now, Ttl))</p>
-    @if (SameFullName.Count > 0)
-    {
-        <p class="same">Same full name: @string.Join(", ", SameFullName.Select(h => $"{h.Name} #{h.Id}"))</p>
-    }
-</div>
+@* A trading-card layout: art under the name bar, a type line, the text box with the stats, and a footer. *@
+<article class="hero-card align-@AlignmentClass" aria-labelledby="hero-name-@Hero.Id">
+    <div class="art">
+        @if (ImageIndex.UrlFor(Hero.Id) is { } url)
+        {
+            <img src="@url" alt="@Hero.Name" onerror="this.onerror=null;this.src='placeholder/placeholder-lg.jpg'" />
+        }
+        else
+        {
+            <figure>
+                <img src="placeholder/placeholder-lg.jpg" alt="" />
+                <figcaption>No image available</figcaption>
+            </figure>
+        }
+        <header class="name-bar">
+            <h2 id="hero-name-@Hero.Id">@Hero.Name</h2>
+            <span class="id">#@Hero.Id</span>
+        </header>
+    </div>
+    <p class="type-line">@Show(Hero.Alignment) · @Show(Hero.Publisher)</p>
+    <div class="text-box">
+        <p class="full-name">@Show(Hero.FullName)</p>
+        <dl>
+            <dt>Gender</dt><dd>@Show(Hero.Gender)</dd>
+            <dt>Race</dt><dd>@Show(Hero.Race)</dd>
+            <dt>Height</dt><dd>@Show(Hero.HeightCm, "cm")</dd>
+            <dt>Weight</dt><dd>@Show(Hero.WeightKg, "kg")</dd>
+            <dt>Eye colour</dt><dd>@Show(Hero.EyeColour)</dd>
+            <dt>Hair colour</dt><dd>@Show(Hero.HairColour)</dd>
+        </dl>
+        <dl class="stats">
+            @foreach (var (abbr, name, value) in Stats)
+            {
+                <dt><abbr title="@name">@abbr</abbr></dt>
+                <dd>@if (value is { } v)
+                    {
+                        @v
+                    }
+                    else
+                    {
+                        <span aria-hidden="true">–</span> <span class="visually-hidden">unknown</span>
+                    }</dd>
+            }
+        </dl>
+    </div>
+    <footer>
+        <p class="age">Data from @StatusText.Date(Fetched) UTC (@StatusText.Age(Fetched, Now, Ttl))</p>
+        @if (SameFullName.Count > 0)
+        {
+            <p class="same">Same full name: @foreach (var alias in SameFullName)
+                {@(alias.Id == SameFullName[0].Id ? "" : ", ")<a href="@LinkFor(alias.Id)">@alias.Name #@alias.Id</a>}</p>
+        }
+    </footer>
+</article>
 
 @code {
     [Parameter, EditorRequired] public Hero Hero { get; set; } = default!;
     [Parameter] public IReadOnlyList<Hero> SameFullName { get; set; } = [];
     [Parameter] public DateTimeOffset Now { get; set; }
     [Parameter] public TimeSpan Ttl { get; set; } = TimeSpan.FromDays(7);
+    /// <summary>The href that opens another hero's card; the page passes one that keeps its list.</summary>
+    [Parameter] public Func<int, string> LinkFor { get; set; } = id => $"/?open={id}#card";
 
     DateTimeOffset Fetched => DateTimeOffset.FromUnixTimeMilliseconds(Hero.FetchedAtMs);
 
-    // Unknown means null: shown as "Unknown", never as 0.
+    IEnumerable<(string Abbr, string Name, int? Value)> Stats =>
+    [
+        ("INT", "Intelligence", Hero.Stats.Intelligence), ("STR", "Strength", Hero.Stats.Strength), ("SPD", "Speed", Hero.Stats.Speed),
+        ("DUR", "Durability", Hero.Stats.Durability), ("POW", "Power", Hero.Stats.Power), ("COM", "Combat", Hero.Stats.Combat),
+    ];
+
+    // The frame colour; anything but good or bad is neutral. The alignment is also written in the type line.
+    string AlignmentClass => Hero.Alignment?.ToLowerInvariant() switch { "good" => "good", "bad" => "bad", _ => "neutral" };
+
+    // Unknown means null: shown as "Unknown" (or "–" for a stat), never as 0.
     static string Show(string? value) => value ?? "Unknown";
     static string Show(int? value, string unit) => value is { } v ? $"{v} {unit}" : "Unknown";
 }

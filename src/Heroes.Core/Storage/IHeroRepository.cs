@@ -11,6 +11,15 @@ public interface IHeroRepository
     Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchAsync(string normalisedQuery, int offset, int limit, CancellationToken ct = default);
 
     /// <summary>
+    /// Heroes in one letter group, ordered as <see cref="SearchAsync"/> is. <paramref name="group"/> is <c>'a'</c>–<c>'z'</c>
+    /// (<c>name_norm</c> starts with that letter) or <c>'0'</c>: every other hero (a digit, a non-ASCII letter, or an empty <c>name_norm</c>).
+    /// </summary>
+    Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchByLetterAsync(char group, int offset, int limit, CancellationToken ct = default);
+
+    /// <summary>How many heroes each letter group holds; groups with none are left out. Same grouping as <see cref="SearchByLetterAsync"/>.</summary>
+    Task<IReadOnlyDictionary<char, int>> LetterCountsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Heroes whose <c>name_norm</c> contains the query and whose <paramref name="stat"/> is known and at least
     /// <paramref name="min"/>; ordered by the stat descending then name then id, or by name then id. Also counts the
     /// query's matches whose stat is null.

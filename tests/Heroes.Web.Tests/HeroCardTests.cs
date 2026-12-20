@@ -34,7 +34,9 @@ public class HeroCardTests
         await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
         var html = await renderer.Dispatcher.InvokeAsync(async () =>
         {
-            var parameters = ParameterView.FromDictionary(new Dictionary<string, object?> { ["Hero"] = hero, ["SameFullName"] = same ?? [], ["Now"] = Now });
+            var values = new Dictionary<string, object?> { ["Hero"] = hero };
+            if (typeof(T) == typeof(HeroCard)) { values["SameFullName"] = same ?? []; values["Now"] = Now; }
+            var parameters = ParameterView.FromDictionary(values);
             return (await renderer.RenderComponentAsync<T>(parameters)).ToHtmlString();
         });
         Assert.DoesNotContain(SuperheroApiOptions.FixturesSentinelToken, html);
@@ -91,7 +93,7 @@ public class HeroCardTests
         foreach (var h in Recorded.Value)
         {
             var row = await Render<HeroRow>(h);
-            var summary = row.QuerySelector("details.hero-row > summary")!.TextContent.Trim();
+            var summary = row.QuerySelector("a.hero-row")!.TextContent.Trim();
             Assert.EndsWith($", #{h.Id}", summary);
             summaries[h.Id] = summary;
         }
@@ -110,7 +112,46 @@ public class HeroCardTests
     public async Task R2_1_RowSummary_OmitsUnknownParts()
     {
         var row = await Render<HeroRow>(TestHero.Make(5) with { FullName = null, Publisher = null });
-        Assert.Equal("Hero 5, #5", row.QuerySelector("summary")!.TextContent.Trim());
+        Assert.Equal("Hero 5, #5", row.QuerySelector("a.hero-row")!.TextContent.Trim());
+    }
+
+    // The trading card (web index addendum): name bar, type line and stats box; unknown is never 0.
+    [Fact]
+    public async Task R2_2_Card_NameBar_TypeLine_AndStats()
+    {
+        var card = await Render<HeroCard>(TestHero.Make(7) with { Name = "Iron Man", Alignment = "good", Publisher = "Marvel Comics", Stats = new Powerstats(100, 85, null, 0, 100, 64) });
+        Assert.Equal("article", card.QuerySelector(".hero-card")!.LocalName);
+        Assert.Equal("Iron Man", card.QuerySelector("#hero-name-7")!.TextContent.Trim());
+        Assert.Equal("hero-name-7", card.QuerySelector(".hero-card")!.GetAttribute("aria-labelledby"));
+        Assert.Contains("#7", card.QuerySelector(".name-bar")!.TextContent);
+        Assert.Equal("good · Marvel Comics", card.QuerySelector(".type-line")!.TextContent.Trim());
+        Assert.Equal("Some One", card.QuerySelector(".full-name")!.TextContent.Trim());
+        string Stat(string abbr) => card.QuerySelectorAll(".stats dt").Single(d => d.TextContent.Trim() == abbr).NextElementSibling!.TextContent.Trim();
+        Assert.Equal(["INT", "STR", "SPD", "DUR", "POW", "COM"], card.QuerySelectorAll(".stats dt").Select(d => d.TextContent.Trim()));
+        Assert.Equal("Intelligence", card.QuerySelector(".stats dt abbr")!.GetAttribute("title"));
+        Assert.Equal("100", Stat("INT"));
+        Assert.Equal("0", Stat("DUR"));
+        Assert.Equal("– unknown", Regex.Replace(Stat("SPD"), @"\s+", " "));
+        Assert.Equal("unknown", card.QuerySelectorAll(".stats dd")[2].QuerySelector(".visually-hidden")!.TextContent.Trim());
+        Assert.Contains("align-good", card.QuerySelector(".hero-card")!.ClassName);
+    }
+
+    [Fact]
+    public async Task R2_2_Card_UnknownTypeLineParts_AndStats_ReadUnknown_NeverZero()
+    {
+        var card = await Render<HeroCard>(TestHero.Make(8) with { Alignment = null, Publisher = null, Stats = new Powerstats(null, null, null, null, null, null) });
+        Assert.Equal("Unknown · Unknown", card.QuerySelector(".type-line")!.TextContent.Trim());
+        Assert.All(card.QuerySelectorAll(".stats dd"), dd => Assert.DoesNotContain("0", dd.TextContent));
+        Assert.Contains("align-neutral", card.QuerySelector(".hero-card")!.ClassName);
+    }
+
+    [Fact]
+    public async Task XDUP_SameFullName_AliasesAreLinksThatOpenTheirCard()
+    {
+        var card = await Render<HeroCard>(TestHero.Make(30), [TestHero.Make(282) with { Name = "Giant-Man" }]);
+        var link = card.QuerySelector(".same a")!;
+        Assert.Equal("Giant-Man #282", link.TextContent.Trim());
+        Assert.EndsWith("open=282#card", link.GetAttribute("href"));
     }
 
     [Fact]

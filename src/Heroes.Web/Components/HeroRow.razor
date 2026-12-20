@@ -1,13 +1,10 @@
 @using Heroes.Core.Model
 
-<details class="hero-row">
-    <summary>@Hero.Label</summary>
-    <HeroCard Hero="Hero" SameFullName="SameFullName" Now="Now" Ttl="Ttl" />
-</details>
+@* One list row: a link that opens the hero's card beside the list. The text is the X-DUP label, so heroes who share a name stay apart. *@
+<a class="hero-row" id="hero-@Hero.Id" href="@Href" aria-current="@(Current ? "true" : null)">@Hero.Label</a>
 
 @code {
     [Parameter, EditorRequired] public Hero Hero { get; set; } = default!;
-    [Parameter] public IReadOnlyList<Hero> SameFullName { get; set; } = [];
-    [Parameter] public DateTimeOffset Now { get; set; }
-    [Parameter] public TimeSpan Ttl { get; set; } = TimeSpan.FromDays(7);
+    [Parameter] public string Href { get; set; } = "";
+    [Parameter] public bool Current { get; set; }
 }

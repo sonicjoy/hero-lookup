@@ -29,7 +29,6 @@ The current sweep works on the API as recorded on 2026-12-20: the 8 letter searc
 *   **A "refresh now" control:** a cycle runs only when Web starts with stale data, or 7 days after the last one finished; the only way to force one is `--reset-cache`, which empties the cache meanwhile. A button or endpoint that clears `sweep_completed_at` and wakes the worker. Untested: how a long laptop sleep affects the 7-day wait.
 *   **MCP argument type errors:** an argument of the wrong type (`size: "3"`, `min: 90.5`), or an unknown tool, gets the SDK's generic error, not our `{code: invalid_argument, message}`, and its text has no `code:` prefix.
 *   **Re-mapping:** re-map stored rows from `raw_json` when the mapper changes.
-*   **`open=` permalinks:** a URL that opens one hero's card.
 *   **An image cache served by Web.**
 *   **Snapshot paging:** stable pages while the sweep inserts rows.
 *   **The live smoke run** (design: Verification Plan) and a Claude Code / MCP Inspector session against the published server: both need the author.

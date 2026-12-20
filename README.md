@@ -9,7 +9,7 @@ The design is [docs/designs/hero-lookup.md](docs/designs/hero-lookup.md). Decisi
 | Project | What it does |
 | --- | --- |
 | `src/Heroes.Core` | The shared code: the API client, mapping to our own `Hero` model, the SQLite cache, the request budget, the catalogue sweep, lookups, the squad builder. |
-| `src/Heroes.Web` | A Blazor static-SSR page (search, hero cards, a status line), `/health`, and the `SweepWorker`. It is the only process that holds the token and calls the API. It listens on localhost only. |
+| `src/Heroes.Web` | A Blazor static-SSR page (an A–Z index and search, 100 rows a page, with the chosen hero's trading card beside the list; a status line), `/health`, and the `SweepWorker`. It is the only process that holds the token and calls the API. It listens on localhost only. |
 | `src/Heroes.Mcp` | A stdio MCP server with the tools `search_heroes`, `get_hero` and `build_squad`. It opens the same SQLite file read-only. It has no token and makes no API calls. |
 
 **The sweep and the budget.** The sweep fills the cache in the background, one request at a time:
@@ -61,6 +61,8 @@ dotnet run --project src/Heroes.Web
 ```
 
 It opens `http://localhost:5125` (the launch profile, which also sets `Development` so user secrets load). The first sweep fills an empty database in about 2 minutes: 13 requests, one every 10 seconds. The status line shows its progress.
+
+The page opens at the letter A. Pick a letter, or search by name; click a row to show that hero's card on the right (`/?letter=i&open=346` is a shareable link to Iron Man's card). Every link is a plain link, so the page needs no script. MCP pages by 20 full records; the web list pages by 100 names.
 
 **Live mode.** Set Live explicitly. It spends real budget: 13 requests for a full cycle on an already-recorded catalogue, and up to about 740 on a first load if the letter searches fail:
 

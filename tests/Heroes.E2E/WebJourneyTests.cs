@@ -27,7 +27,7 @@ public class WebJourneyTests
     }
 
     [Fact]
-    public async Task E2E_CUJ1_SearchBatman_ShowsBothLabelled_NoApiCall()
+    public async Task E2E_CUJ1_SearchBatman_ThenOpen70_ShowsTheCard_NoApiCall()
     {
         await using var host = new WebHost();
         await host.SeedAsync();
@@ -35,13 +35,21 @@ public class WebJourneyTests
 
         var page = await Page(host, "/?q=batman");
 
-        var summaries = page.QuerySelectorAll("details.hero-row > summary").Select(s => s.TextContent.Trim()).ToList();
-        Assert.Contains(summaries, s => s.StartsWith("Batman, Terry McGinnis, DC Comics, #69"));
-        Assert.Contains(summaries, s => s.StartsWith("Batman, Bruce Wayne, DC Comics, #70"));
-        var row69 = page.QuerySelectorAll("details.hero-row").Single(d => d.QuerySelector("summary")!.TextContent.Contains("#69"));
-        Assert.NotNull(row69.QuerySelector(".hero-card img"));
-        Assert.Equal(["Gender", "Race", "Height", "Weight", "Eye colour", "Hair colour"], row69.QuerySelectorAll(".hero-card dt").Select(d => d.TextContent.Trim()));
-        Assert.Matches(@"^Data from \d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2} UTC \(today\)$", row69.QuerySelector(".hero-card .age")!.TextContent.Trim());
+        var rows = page.QuerySelectorAll("a.hero-row").Select(s => s.TextContent.Trim()).ToList();
+        Assert.Contains(rows, s => s.StartsWith("Batman, Terry McGinnis, DC Comics, #69"));
+        Assert.Contains(rows, s => s.StartsWith("Batman, Bruce Wayne, DC Comics, #70"));
+        var open = page.QuerySelectorAll("a.hero-row").Single(a => a.TextContent.Contains("#70")).GetAttribute("href")!;
+        Assert.Equal("/?q=batman&open=70#card", open);
+
+        page = await Page(host, open);
+        var card = page.QuerySelector("#card .hero-card")!;
+        Assert.Contains("Batman", card.QuerySelector(".name-bar")!.TextContent);
+        Assert.NotNull(card.QuerySelector("img"));
+        Assert.False(string.IsNullOrWhiteSpace(card.QuerySelector(".type-line")!.TextContent));
+        Assert.Equal(["Gender", "Race", "Height", "Weight", "Eye colour", "Hair colour"], card.QuerySelectorAll("dl:not(.stats) > dt").Select(d => d.TextContent.Trim()));
+        Assert.Equal(6, card.QuerySelectorAll(".stats dt").Length);
+        Assert.Matches(@"^Data from \d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2} UTC \(today\)$", card.QuerySelector(".age")!.TextContent.Trim());
+        Assert.Equal("true", page.QuerySelectorAll("a.hero-row").Single(a => a.TextContent.Contains("#70")).GetAttribute("aria-current"));
         Assert.StartsWith("Catalogue: 732 heroes, updated ", Status(page));
         Assert.Equal(before, host.ApiCalls());
     }
@@ -89,7 +97,7 @@ public class WebJourneyTests
         Assert.True(await WebHost.WaitUntil(() => host.Kv("updates") == "paused", TimeSpan.FromSeconds(10)), "updates never became paused");
 
         var page = await Page(host, "/?q=batman");
-        Assert.Contains(page.QuerySelectorAll("details.hero-row > summary"), s => s.TextContent.Contains("#69"));
+        Assert.Contains(page.QuerySelectorAll("a.hero-row"), s => s.TextContent.Contains("#69"));
         var freesAt = t.AddSeconds(60);
         var ceiling = new DateTimeOffset(freesAt.Year, freesAt.Month, freesAt.Day, freesAt.Hour, freesAt.Minute, 0, TimeSpan.Zero);
         if (ceiling < freesAt) ceiling = ceiling.AddMinutes(1);
