@@ -27,7 +27,7 @@ The current sweep works on the API as recorded on 2026-12-20: the 8 letter searc
 *   **Tests:** mutation gates, a parallel linearizability test of the request budget, and model-based tests of the sweep. Three checks are tested only at their helpers: the post-start bound-address check (`LocalhostOnly.CheckBound`), redirects being off, and the worker's error backoff.
 *   **A per-hero budget, if the brief means heroes returned rather than requests:** a `Budget:Unit=Heroes` setting that turns off the letter searches and sweeps by `/id` only (see the README, "How the budget is read"). About 20–30 minutes with tests.
 *   **A "refresh now" control:** a cycle runs only when Web starts with stale data, or 7 days after the last one finished; the only way to force one is `--reset-cache`, which empties the cache meanwhile. A button or endpoint that clears `sweep_completed_at` and wakes the worker. Untested: how a long laptop sleep affects the 7-day wait.
-*   **MCP argument type errors:** an argument of the wrong type (`size: "3"`, `min: 90.5`) gets the SDK's generic error, not our `{code: invalid_argument, message}`.
+*   **MCP argument type errors:** an argument of the wrong type (`size: "3"`, `min: 90.5`), or an unknown tool, gets the SDK's generic error, not our `{code: invalid_argument, message}`, and its text has no `code:` prefix.
 *   **Re-mapping:** re-map stored rows from `raw_json` when the mapper changes.
 *   **`open=` permalinks:** a URL that opens one hero's card.
 *   **An image cache served by Web.**

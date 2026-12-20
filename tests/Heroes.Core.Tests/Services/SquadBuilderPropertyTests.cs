@@ -195,7 +195,7 @@ public class SquadBuilderPropertyTests
         }, iter: 400, seed: "0Qf6Mp2We8Yr");
 
     // Q7 (proposed): per_stat has exactly the chosen stats, and each best is the max of the members' values; each
-    // reason is "{stat} {value}, the squad's best" for the first chosen stat (request order) where the member holds
+    // reason is "{stat} {value}, the squad's best" ("joint best" when another member ties) for the first chosen stat (request order) where the member holds
     // the squad's best, else "average {n}" with n the member's average rounded to an integer.
     [Fact]
     public void OPT_SQUAD_Q7_PerStatBest_IsTheMembersMax_AndReasonsFollowTheRule() =>
