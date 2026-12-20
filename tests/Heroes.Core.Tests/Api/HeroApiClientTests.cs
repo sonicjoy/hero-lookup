@@ -185,6 +185,20 @@ public class HeroApiClientTests
     }
 
     [Fact]
+    public async Task R1_5_AnOtherStatus_IsLoggedWithItsNumber_NeverTheToken()
+    {
+        // Any status that isn't 200, 429 or 503 is http_other; the log line names the number so a live failure can be diagnosed.
+        await Gen.Int[300, 599].Where(s => s is not 429 and not 503).SampleAsync(async code =>
+        {
+            using var rig = new Rig(new SuperheroApiOptions { Mode = "Live", Token = Sentinel }, new Recorder((HttpStatusCode)code, $"see /api/{Sentinel}/"));
+            Assert.Equal("http_other", Assert.IsType<ApiResult.Failed>(await rig.Call(api => api.SearchAsync("a"))).Kind);
+            Assert.Equal(1, rig.Rows("http_other"));
+            Assert.Contains($"http_other ({code})", rig.Logs.All);
+            Assert.DoesNotContain(Sentinel, rig.Logs.All);
+        }, iter: 40, seed: "0St4tC0d3Lg9");
+    }
+
+    [Fact]
     public async Task R1_6_TokenGoesInThePath_AndIsRemovedAfterTheCall()
     {
         var live = new Recorder(HttpStatusCode.OK, """{"response":"success","results":[]}""");
