@@ -9,5 +9,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Api\Fixtures\*.json" LogicalName="Fixtures/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Images\images-lg.json" LogicalName="Images/images-lg.json" />
   </ItemGroup>
 </Project>

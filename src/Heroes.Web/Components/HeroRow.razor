@@ -1,0 +1,16 @@
+@using Heroes.Core.Model
+
+<details class="hero-row">
+    <summary>@Summary</summary>
+    <HeroCard Hero="Hero" SameFullName="SameFullName" Now="Now" Ttl="Ttl" />
+</details>
+
+@code {
+    [Parameter, EditorRequired] public Hero Hero { get; set; } = default!;
+    [Parameter] public IReadOnlyList<Hero> SameFullName { get; set; } = [];
+    [Parameter] public DateTimeOffset Now { get; set; }
+    [Parameter] public TimeSpan Ttl { get; set; } = TimeSpan.FromDays(7);
+
+    // "Name, Full name, Publisher, #id", with unknown parts left out: names repeat, so the id is always shown.
+    string Summary => string.Join(", ", new[] { Hero.Name, Hero.FullName, Hero.Publisher }.Where(p => p is not null)) + $", #{Hero.Id}";
+}

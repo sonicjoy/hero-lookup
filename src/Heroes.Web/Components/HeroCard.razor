@@ -1,0 +1,43 @@
+@using Heroes.Core.Images
+@using Heroes.Core.Model
+@using Heroes.Core.Services
+
+<div class="hero-card">
+    @if (ImageIndex.UrlFor(Hero.Id) is { } url)
+    {
+        <img src="@url" alt="@Hero.Name" loading="lazy" onerror="this.onerror=null;this.src='placeholder/placeholder-lg.jpg'" />
+    }
+    else
+    {
+        <figure>
+            <img src="placeholder/placeholder-lg.jpg" alt="" />
+            <figcaption>No image available</figcaption>
+        </figure>
+    }
+    <dl>
+        <dt>Gender</dt><dd>@Show(Hero.Gender)</dd>
+        <dt>Race</dt><dd>@Show(Hero.Race)</dd>
+        <dt>Height</dt><dd>@Show(Hero.HeightCm, "cm")</dd>
+        <dt>Weight</dt><dd>@Show(Hero.WeightKg, "kg")</dd>
+        <dt>Eye colour</dt><dd>@Show(Hero.EyeColour)</dd>
+        <dt>Hair colour</dt><dd>@Show(Hero.HairColour)</dd>
+    </dl>
+    <p class="age">Data from @StatusText.Date(Fetched) UTC (@StatusText.Age(Fetched, Now, Ttl))</p>
+    @if (SameFullName.Count > 0)
+    {
+        <p class="same">Same full name: @string.Join(", ", SameFullName.Select(h => $"{h.Name} #{h.Id}"))</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Hero Hero { get; set; } = default!;
+    [Parameter] public IReadOnlyList<Hero> SameFullName { get; set; } = [];
+    [Parameter] public DateTimeOffset Now { get; set; }
+    [Parameter] public TimeSpan Ttl { get; set; } = TimeSpan.FromDays(7);
+
+    DateTimeOffset Fetched => DateTimeOffset.FromUnixTimeMilliseconds(Hero.FetchedAtMs);
+
+    // Unknown means null: shown as "Unknown", never as 0.
+    static string Show(string? value) => value ?? "Unknown";
+    static string Show(int? value, string unit) => value is { } v ? $"{v} {unit}" : "Unknown";
+}

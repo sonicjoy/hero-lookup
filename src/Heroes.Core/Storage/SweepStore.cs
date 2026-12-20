@@ -41,6 +41,18 @@ public sealed class SweepStore(SqliteConnectionFactory connections)
         tx.Commit();
     }
 
+    /// <summary><c>--reset-cache</c>: clears the heroes and the sweep state (absent_ids, kv). Keeps api_calls, so the budget still counts.</summary>
+    public void ResetCache()
+    {
+        using var c = Connections.Open();
+        using var tx = c.BeginTransaction();
+        using var cmd = c.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "DELETE FROM heroes; DELETE FROM absent_ids; DELETE FROM kv;";
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+    }
+
     /// <summary>Web startup: <c>denied</c> becomes <c>ok</c>, so fixing the token and restarting resumes the sweep.</summary>
     public void ResetDenied()
     {

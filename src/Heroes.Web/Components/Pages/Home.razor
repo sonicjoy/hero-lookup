@@ -1,7 +1,64 @@
-﻿@page "/"
+@page "/"
+@using Heroes.Core.Model
+@using Heroes.Core.Services
+@inject HeroService Heroes
+@inject TimeProvider Time
+@inject SweepOptions Sweep
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Hero lookup</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Hero lookup</h1>
 
-Welcome to your new app.
+<form method="get" action="/">
+    <input name="q" value="@Q" maxlength="@HeroService.MaxQueryLength" aria-label="Hero name" placeholder="Search by name" />
+    <button type="submit">Search</button>
+</form>
+
+<p id="status">@StatusText.Notice(result.Status, now, Sweep.Ttl)</p>
+
+@if (result.Heroes.Count == 0)
+{
+    @if (!string.IsNullOrWhiteSpace(Q))
+    {
+        <p class="not-found">@StatusText.NotFound(Q.Trim(), result.Status)</p>
+    }
+}
+else
+{
+    <p class="oldest">Oldest data on this page: @StatusText.Date(oldest) UTC (@StatusText.Age(oldest, now, Sweep.Ttl)).</p>
+    @foreach (var hero in result.Heroes)
+    {
+        <HeroRow Hero="hero" SameFullName="same[hero.Id]" Now="now" Ttl="Sweep.Ttl" />
+    }
+    <nav class="pages">
+        @if (result.Page > 1)
+        {
+            <a href="@Link(result.Page - 1)">Previous</a>
+        }
+        <span>Page @result.Page of @Math.Max(1, (result.Total + HeroService.PageSize - 1) / HeroService.PageSize) (@result.Total heroes)</span>
+        @if (result.NextPage is { } next)
+        {
+            <a href="@Link(next)">Next</a>
+        }
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery] public string? Q { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] public int? PageNumber { get; set; }
+
+    HeroPage result = default!;
+    Dictionary<int, IReadOnlyList<Hero>> same = [];
+    DateTimeOffset now;
+    DateTimeOffset oldest;
+
+    protected override async Task OnInitializedAsync()
+    {
+        now = Time.GetUtcNow();
+        result = await Heroes.SearchAsync(Q, PageNumber ?? 1);
+        foreach (var hero in result.Heroes) same[hero.Id] = await Heroes.SameFullNameAsync(hero);
+        if (result.Heroes.Count > 0) oldest = DateTimeOffset.FromUnixTimeMilliseconds(result.Heroes.Min(h => h.FetchedAtMs));
+    }
+
+    string Link(int page) => $"/?q={Uri.EscapeDataString(Q ?? "")}&page={page}";
+}
