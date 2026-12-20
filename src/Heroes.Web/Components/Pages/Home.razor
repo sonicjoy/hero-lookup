@@ -17,18 +17,13 @@
     <nav class="letters" aria-label="Letters">
         @foreach (var g in Groups)
         {
-            var label = g == '0' ? "#" : char.ToUpperInvariant(g).ToString();
-            @if (!counts.ContainsKey(g) && g == '0')
+            @if (counts.ContainsKey(g))
             {
-                continue;
-            }
-            @if (!counts.ContainsKey(g))
-            {
-                <span>@label</span>
+                <a href="@Url(null, g, null, openId)" aria-current="@(g == group ? "page" : null)">@Label(g)</a>
             }
             else
             {
-                <a href="@Url(null, g, null, openId)" aria-current="@(g == group ? "page" : null)">@label</a>
+                <span>@Label(g)</span>
             }
         }
     </nav>
@@ -36,12 +31,12 @@
 
 <div class="index">
     <section class="list" aria-label="Heroes">
-        <h2 class="heading">@(query is null ? (group == '0' ? "#" : char.ToUpperInvariant(group!.Value).ToString()) : $"Results for \"{query.Trim()}\"")</h2>
+        <h2 class="heading">@(group is { } shown ? Label(shown) : $"Results for \"{query!.Trim()}\"")</h2>
         @if (result.Heroes.Count == 0)
         {
             @if (result.Total > 0)
             {
-                <p class="not-found">Page @result.Page is past the last page (@LastPage). <a href="@Url(query, group, 1, openId)">Go to page 1</a></p>
+                <p class="not-found">Page @result.Page is past the last page (@LastPage). <a href="@Url(query, asked, 1, openId)">Go to page 1</a></p>
             }
             else if (query is not null)
             {
@@ -49,7 +44,7 @@
             }
             else
             {
-                <p class="not-found">No heroes under @(group == '0' ? "#" : char.ToUpperInvariant(group!.Value).ToString()).</p>
+                <p class="not-found">No heroes under @Label(group!.Value).</p>
             }
         }
         else
@@ -64,12 +59,12 @@
             <nav class="pages" aria-label="Pages">
                 @if (result.Page > 1)
                 {
-                    <a href="@Url(query, group, result.Page - 1, openId)">Previous</a>
+                    <a href="@Url(query, asked, result.Page - 1, openId)">Previous</a>
                 }
                 <span>Page @result.Page of @LastPage (@result.Total heroes)</span>
                 @if (result.NextPage is { } next)
                 {
-                    <a href="@Url(query, group, next, openId)">Next</a>
+                    <a href="@Url(query, asked, next, openId)">Next</a>
                 }
             </nav>
         }
@@ -105,6 +100,7 @@
     IReadOnlyDictionary<char, int> counts = new Dictionary<char, int>();
     string? query;      // null when absent or blank
     char? group;        // the letter list shown; null while searching
+    char? asked;        // the letter in the URL, if valid: the only one links write
     int? page;          // as given, so links keep it
     int? openId;
     Hero? openHero;
@@ -118,7 +114,8 @@
         query = string.IsNullOrWhiteSpace(Q) ? null : Q;
         page = int.TryParse(PageText, out var p) ? p : null;
         openId = int.TryParse(OpenText, out var o) && o > 0 ? o : null;
-        var asked = LetterText is [var c] && (char.ToLowerInvariant(c) is >= 'a' and <= 'z' or '0') ? char.ToLowerInvariant(c) : (char?)null;
+        // ASCII only: a Unicode letter that lower-cases into a-z (the Kelvin sign) is not a letter here.
+        asked = LetterText is [var c] && (char.IsAsciiLetter(c) || c == '0') ? char.ToLowerInvariant(c) : null;
 
         if (query is not null)
             result = await Heroes.SearchAsync(query, page ?? 1, HeroService.WebPageSize);
@@ -140,12 +137,11 @@
     int LastPage => Math.Max(1, (int)(((long)result.Total + result.PageSize - 1) / result.PageSize));
 
     // A row or alias: keeps the list (q, letter, page as given) and opens the card.
-    string OpenUrl(int id) => Url(query, LetterKept, page, id) + "#card";
+    string OpenUrl(int id) => Url(query, asked, page, id) + "#card";
 
-    // The letter a row link keeps: the one in the URL, if it was valid; the default view leaves it out.
-    char? LetterKept => query is null && LetterText is not null ? group : null;
+    static string Label(char g) => g == '0' ? "#" : char.ToUpperInvariant(g).ToString();
 
-    // Parameters in the order q, letter, page, open; absent ones are left out.
+    // Parameters in the order q, letter, page, open; absent ones are left out, and a search drops the letter.
     static string Url(string? q, char? letter, int? page, int? open)
     {
         var parts = new List<string>();

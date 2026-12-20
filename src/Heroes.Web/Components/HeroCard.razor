@@ -2,7 +2,7 @@
 @using Heroes.Core.Model
 @using Heroes.Core.Services
 
-@* A trading-card layout: art with the name bar over it, a type line, the text box, a corner STR/DUR badge, the stats box and a footer. *@
+@* A trading-card layout: art under the name bar, a type line, the text box with the stats, and a footer. *@
 <article class="hero-card align-@AlignmentClass" aria-labelledby="hero-name-@Hero.Id">
     <div class="art">
         @if (ImageIndex.UrlFor(Hero.Id) is { } url)
@@ -47,12 +47,12 @@
             }
         </dl>
     </div>
-    <p class="badge" title="Strength / Durability">@Stat(Hero.Stats.Strength)/@Stat(Hero.Stats.Durability)</p>
     <footer>
         <p class="age">Data from @StatusText.Date(Fetched) UTC (@StatusText.Age(Fetched, Now, Ttl))</p>
         @if (SameFullName.Count > 0)
         {
-            <p class="same">Same full name: @for (var i = 0; i < SameFullName.Count; i++) { var alias = SameFullName[i]; @(i > 0 ? ", " : "")<a href="@LinkFor(alias.Id)">@alias.Name #@alias.Id</a> }</p>
+            <p class="same">Same full name: @foreach (var alias in SameFullName)
+                {@(alias == SameFullName[0] ? "" : ", ")<a href="@LinkFor(alias.Id)">@alias.Name #@alias.Id</a>}</p>
         }
     </footer>
 </article>
@@ -79,5 +79,4 @@
     // Unknown means null: shown as "Unknown" (or "–" for a stat), never as 0.
     static string Show(string? value) => value ?? "Unknown";
     static string Show(int? value, string unit) => value is { } v ? $"{v} {unit}" : "Unknown";
-    static string Stat(int? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "–";
 }

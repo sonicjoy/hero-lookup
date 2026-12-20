@@ -115,9 +115,9 @@ public class HeroCardTests
         Assert.Equal("Hero 5, #5", row.QuerySelector("a.hero-row")!.TextContent.Trim());
     }
 
-    // The trading card (web index addendum): name bar, type line, stats box and STR/DUR badge; unknown is never 0.
+    // The trading card (web index addendum): name bar, type line and stats box; unknown is never 0.
     [Fact]
-    public async Task R2_2_Card_NameBar_TypeLine_Stats_AndBadge()
+    public async Task R2_2_Card_NameBar_TypeLine_AndStats()
     {
         var card = await Render<HeroCard>(TestHero.Make(7) with { Name = "Iron Man", Alignment = "good", Publisher = "Marvel Comics", Stats = new Powerstats(100, 85, null, 0, 100, 64) });
         Assert.Equal("article", card.QuerySelector(".hero-card")!.LocalName);
@@ -126,7 +126,6 @@ public class HeroCardTests
         Assert.Contains("#7", card.QuerySelector(".name-bar")!.TextContent);
         Assert.Equal("good · Marvel Comics", card.QuerySelector(".type-line")!.TextContent.Trim());
         Assert.Equal("Some One", card.QuerySelector(".full-name")!.TextContent.Trim());
-        Assert.Equal("85/0", card.QuerySelector(".badge")!.TextContent.Trim());
         string Stat(string abbr) => card.QuerySelectorAll(".stats dt").Single(d => d.TextContent.Trim() == abbr).NextElementSibling!.TextContent.Trim();
         Assert.Equal(["INT", "STR", "SPD", "DUR", "POW", "COM"], card.QuerySelectorAll(".stats dt").Select(d => d.TextContent.Trim()));
         Assert.Equal("Intelligence", card.QuerySelector(".stats dt abbr")!.GetAttribute("title"));
@@ -138,11 +137,10 @@ public class HeroCardTests
     }
 
     [Fact]
-    public async Task R2_2_Card_UnknownTypeLineParts_AndBadge_ReadUnknown_NeverZero()
+    public async Task R2_2_Card_UnknownTypeLineParts_AndStats_ReadUnknown_NeverZero()
     {
         var card = await Render<HeroCard>(TestHero.Make(8) with { Alignment = null, Publisher = null, Stats = new Powerstats(null, null, null, null, null, null) });
         Assert.Equal("Unknown · Unknown", card.QuerySelector(".type-line")!.TextContent.Trim());
-        Assert.Equal("–/–", card.QuerySelector(".badge")!.TextContent.Trim());
         Assert.All(card.QuerySelectorAll(".stats dd"), dd => Assert.DoesNotContain("0", dd.TextContent));
         Assert.Contains("align-neutral", card.QuerySelector(".hero-card")!.ClassName);
     }

@@ -95,15 +95,14 @@ One page, `/`, with four optional query parameters:
 
 ### The card (`HeroCard`, restyled)
 
-`<article class="hero-card" aria-labelledby="hero-name-{id}">`, shaped like a collectible fantasy card (the author's reference: borderless Magic cards). The structure follows that genre: full-bleed art with the name bar laid over the top, a banner type line across the middle, a dark text box below, a corner badge, and a small footer. Colours, fonts and shapes are this project's own: no Magic frame, mana or set symbols, or Wizards of the Coast marks. Top to bottom:
+`<article class="hero-card" aria-labelledby="hero-name-{id}">`, shaped like a collectible fantasy card (the author's reference: borderless Magic cards). The structure follows that genre: the art below the name bar, a banner type line across the middle, a dark text box below, and a small footer. Colours, fonts and shapes are this project's own: no Magic frame, mana or set symbols, or Wizards of the Coast marks. Top to bottom:
 
 1.  **Name bar:** the name (`id="hero-name-{id}"`) and `#id`.
-2.  **Art box:** the akabab image or the placeholder ("No image available"), filling the card's width and about 320 px tall, `object-fit: cover`, with the name bar over its top edge. The `onerror` fallback is unchanged.
+2.  **Art box:** the akabab image or the placeholder ("No image available"), the whole picture, never cropped: the card's width at the image's own proportions (capped at about 440 px tall, `object-fit: contain`), below the name bar. The `onerror` fallback is unchanged.
 3.  **Type line:** alignment and publisher as visible text ("good · Marvel Comics"); an unknown part reads "Unknown".
-4.  **Text box:** the full name, then the existing six-entry `<dl>`, in this order: Gender, Race, Height, Weight, Eye colour, Hair colour; unknown reads "Unknown". (Unchanged markup, so tests that read the `<dt>` entries keep working.)
-5.  **Corner badge:** "STR/DUR" (for example "85/100"), placed like a card's power/toughness box; an unknown side reads "–". The badge repeats two values from the stats box, so it adds no rule.
-6.  **Stats box:** `<dl class="stats">` with `<abbr title="Intelligence">INT</abbr>`, STR, SPD, DUR, POW, COM. An unknown stat shows "–" followed by visually hidden text "unknown". Never 0.
-7.  **Footer:** the existing `.age` line ("Data from … UTC (n days old)") and "Same full name: …", where each alias is a link (see Links).
+4.  **Text box:** the full name, then the existing six-entry `<dl>` laid out as two columns of pairs, in this order: Gender, Race, Height, Weight, Eye colour, Hair colour; unknown reads "Unknown". (Unchanged markup, so tests that read the `<dt>` entries keep working.)
+5.  **Stats box:** `<dl class="stats">` with `<abbr title="Intelligence">INT</abbr>`, STR, SPD, DUR, POW, COM. An unknown stat shows "–" followed by visually hidden text "unknown". Never 0.
+6.  **Footer:** the existing `.age` line ("Data from … UTC (n days old)") and "Same full name: …", where each alias is a link (see Links).
 *   **Frame colour by alignment** (good, bad, neutral; unknown uses neutral grey). The alignment is always written in the type line too.
 
 ### Styling
@@ -132,7 +131,7 @@ These assertions change with this design; the assertion keeps its meaning, only 
 | --- | --- |
 | `HeroCardTests.R2_1_XDUP_EveryRow_CarriesItsId_AndSameNamesDifferBeyondTheId` | Selects `a.hero-row` instead of `details.hero-row > summary`; same label assertions |
 | `HeroCardTests.R2_1_RowSummary_OmitsUnknownParts` | Selects `a.hero-row`; same expected text |
-| `WebJourneyTests.E2E_CUJ1_SearchBatman_ShowsBothLabelled_NoApiCall` | Rows from `a.hero-row`; the card from `/?q=batman&open=69` in `#card .hero-card`; same field, image and age assertions, plus the stats box |
+| `WebJourneyTests.E2E_CUJ1_SearchBatman_ShowsBothLabelled_NoApiCall` | Rows from `a.hero-row`; the card from `/?q=batman&open=70` in `#card .hero-card`; same field, image and age assertions, plus the stats box |
 
 | `WebJourneyTests.E2E_CUJ3_…` (budget spent) | Rows from `a.hero-row` instead of `details.hero-row > summary`; same assertion (missed in review, found while building) |
 | `HeroCardTests.Render` (helper) | Passes `SameFullName` and `Now` only to `HeroCard`, since `HeroRow` no longer takes them; no assertion changes |

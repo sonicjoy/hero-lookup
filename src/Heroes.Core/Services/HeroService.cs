@@ -33,7 +33,7 @@ public sealed class HeroService(IHeroRepository repository)
     /// <summary>One letter group (<c>'a'</c>–<c>'z'</c>, or <c>'0'</c> for every other first character), ordered as search is.</summary>
     public async Task<HeroPage> ListByLetterAsync(char group, int page, int pageSize, CancellationToken ct = default)
     {
-        var (_, offset) = Window(null, ref page, pageSize);
+        var offset = Offset(ref page, pageSize);
         var (heroes, total) = await repository.SearchByLetterAsync(group, offset, pageSize, ct);
         return new HeroPage(heroes, total, page, await repository.GetStatusAsync(ct), PageSize: pageSize);
     }
@@ -61,10 +61,16 @@ public sealed class HeroService(IHeroRepository repository)
     /// <summary>The normalised query (capped at 50 characters) and the page's offset; a page below 1 becomes 1.</summary>
     static (string Query, int Offset) Window(string? query, ref int page, int pageSize)
     {
-        page = Math.Max(1, page);
         var capped = (query ?? "").Length > MaxQueryLength ? query![..MaxQueryLength] : query ?? "";
+        return (HeroMapper.NormaliseName(capped), Offset(ref page, pageSize));
+    }
+
+    /// <summary>The page's offset; a page below 1 becomes 1.</summary>
+    static int Offset(ref int page, int pageSize)
+    {
+        page = Math.Max(1, page);
         // In long, so a huge page number gives an empty page instead of wrapping round to page 1.
-        return (HeroMapper.NormaliseName(capped), (int)Math.Min((long)(page - 1) * pageSize, int.MaxValue));
+        return (int)Math.Min((long)(page - 1) * pageSize, int.MaxValue);
     }
 
     /// <summary>Every stored hero, with <see cref="Hero.RawJson"/> empty: the squad's pool, for reading only.</summary>

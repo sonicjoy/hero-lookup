@@ -73,12 +73,24 @@ public sealed class HomeIndexTests : IDisposable
         Assert.Equal(["3-D Man, Some One, Marvel Comics, #30"], Rows(await Get("/?letter=0")));
     }
 
-    [Fact]
-    public async Task R2_1_Index_AnInvalidLetter_IsIgnored()
+    // An invalid letter is ignored, as if absent: the default list shows, and no link writes a letter it never had.
+    [Theory]
+    [InlineData("/?letter=%C3%A9")]
+    [InlineData("/?letter=zz")]
+    [InlineData("/?letter=%E2%84%AA")] // the Kelvin sign, which lower-cases to "k"
+    public async Task R2_1_Index_AnInvalidLetter_IsIgnored(string path)
     {
-        var page = await Get("/?letter=%C3%A9");
+        var page = await Get(path);
         Assert.Equal("A", Current(page));
         Assert.Equal(2, Rows(page).Count);
+        Assert.Equal("/?open=2#card", Href(page, "a.hero-row#hero-2"));
+    }
+
+    [Fact]
+    public async Task R2_1_Index_DefaultView_PageLinks_WriteNoLetter()
+    {
+        var many = Enumerable.Range(1, 101).Select(i => Named(i, $"Ann {i:D3}")).ToArray();
+        Assert.Equal("/?page=2", Href(await Get("/?page=1", many), "nav.pages a"));
     }
 
     [Fact]
@@ -93,10 +105,11 @@ public sealed class HomeIndexTests : IDisposable
     }
 
     [Fact]
-    public async Task R2_1_Index_NoHashGroup_WhenNoNameStartsOutsideAToZ()
+    public async Task R2_1_Index_AnEmptyHashGroup_IsPlainText_LikeAnyEmptyLetter()
     {
         var nav = (await Get("/", [Named(1, "Abomination")])).QuerySelector("nav[aria-label=Letters]")!;
-        Assert.DoesNotContain(nav.Children, e => e.TextContent.Trim() == "#");
+        Assert.Contains(nav.QuerySelectorAll("span"), s => s.TextContent.Trim() == "#");
+        Assert.DoesNotContain(nav.QuerySelectorAll("a"), a => a.TextContent.Trim() == "#");
     }
 
     [Fact]

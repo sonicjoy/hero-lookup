@@ -4,7 +4,6 @@
     --muted: #5f6368;
     --line: #dcdcdc;
     --accent: #b3261e;
-    --paper: #fafafa;
     --good: #2e6fbf;
     --bad: #a8322b;
     --neutral: #6b6f76;
@@ -86,9 +85,10 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .hero-card.align-good { --frame: var(--good); }
 .hero-card.align-bad { --frame: var(--bad); }
 
-.hero-card .art { position: relative; height: 320px; border-radius: 10px 10px 0 0; overflow: hidden; background: #2a2a2a; }
-.hero-card .art img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.hero-card figure { margin: 0; height: 100%; }
+.hero-card .art { position: relative; padding-top: 3rem; border-radius: 10px 10px 0 0; overflow: hidden; background: #0d0d0d; }
+/* The whole picture, never cropped: its own proportions, capped in height and letterboxed on the dark card. */
+.hero-card .art img { width: 100%; height: auto; max-height: 440px; object-fit: contain; display: block; }
+.hero-card figure { margin: 0; }
 .hero-card figcaption { position: absolute; bottom: .5rem; width: 100%; text-align: center; font-size: .85rem; }
 
 .hero-card .name-bar {
@@ -108,22 +108,16 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
     border: 2px solid var(--frame); border-radius: 4px;
 }
 
-.hero-card .text-box { margin: .5rem; padding: .6rem .8rem 2.2rem; background: #232323; border: 1px solid var(--frame); border-radius: 4px; }
-.hero-card .full-name { margin: 0 0 .5rem; font-family: Georgia, "Times New Roman", serif; font-style: italic; }
-.hero-card dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; margin: 0; font-size: .9rem; }
+.hero-card .text-box { position: relative; margin: .5rem; padding: .5rem .7rem .6rem; background: #232323; border: 1px solid var(--frame); border-radius: 4px; }
+.hero-card .full-name { margin: 0 0 .35rem; font-size: .9rem; font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.hero-card dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .05rem .6rem; margin: 0; font-size: .8rem; }
 .hero-card dt { color: #b9b4a8; }
 .hero-card dd { margin: 0; }
-.hero-card dl.stats { grid-template-columns: repeat(6, 1fr); gap: 0 .25rem; margin-top: .7rem; padding-top: .6rem; border-top: 1px solid #3a3a3a; text-align: center; }
+.hero-card dl.stats { grid-template-columns: repeat(6, 1fr); gap: 0 .25rem; margin-top: .45rem; padding-top: .4rem; border-top: 1px solid #3a3a3a; text-align: center; }
 .hero-card dl.stats dt { grid-row: 1; font-size: .7rem; letter-spacing: .05em; }
 .hero-card dl.stats dd { grid-row: 2; font-weight: 700; }
 .hero-card abbr { text-decoration: none; }
 
-.hero-card .badge {
-    position: absolute; right: 1rem; bottom: 3.3rem; margin: 0;
-    padding: .2rem .7rem;
-    background: #f5f1e8; color: #151515; font-weight: 700; font-size: 1.1rem;
-    border: 2px solid var(--frame); border-radius: 8px;
-}
 
 .hero-card footer { padding: .2rem .8rem .5rem; font-size: .75rem; color: #b9b4a8; }
 .hero-card footer p { margin: .2rem 0; }
