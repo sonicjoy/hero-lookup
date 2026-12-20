@@ -74,6 +74,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 /* The trading card */
 .hero-card {
     --frame: var(--neutral);
+    max-width: 420px;
     position: relative;
     border: 10px solid #151515;
     border-radius: 18px;
