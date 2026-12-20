@@ -285,26 +285,33 @@ public class CatalogueSweepTests
             Assert.Equal(pauseBefore, rig.Kv(Model.Kv.PauseMs));
         }, iter: 40, seed: "0Rf5yN2xGh8J");
 
-    // S3: the process dies at any point of a run (right after an API call, just before an upsert, or after an upsert
-    // but before the kv write);
-    // after a restart the sweep reaches Finish with the same heroes and absent_ids as an uninterrupted run, and the
-    // crash costs at most one repeated call.
+    // S3: the process dies at EVERY point of a run in turn (right after each API call, just before each upsert, or after
+    // each upsert but before the kv write); after a restart the sweep reaches Finish with the same heroes and absent_ids
+    // as an uninterrupted run, and each crash costs at most one repeated call.
     [Fact]
-    public Task R1_1_S3_ACrashAtAnyPoint_ThenRestart_SameResult_AtMostOneExtraCall() =>
-        Gen.Select(CatalogueInRange, Gen.Int[1, InitialMax].Array[0, 3], Gen.Int[0, 10_000], Gen.Int[0, 2]).SampleAsync(async (catalogue, failing, crashSeed, crashPoint) =>
-        {
-            using var reference = new Rig();
-            reference.Api.Catalogue = catalogue;
-            reference.Api.FailingIds.UnionWith(failing);
-            await reference.RunUntilIdle();
-            var referenceCalls = reference.Api.Calls.Count;
+    public Task R1_1_S3_ACrashAtEveryPoint_ThenRestart_SameResult_AtMostOneExtraCall() =>
+        Gen.Select(CatalogueInRange, Gen.Int[1, InitialMax].Array[0, 3]).SampleAsync(CrashAtEveryPoint, iter: 10, seed: "0Pz6cK1vYt3N");
 
+    // Pinned: the case the round-1 fix review found when the kv write came before the upsert (hero 19 lost).
+    [Fact]
+    public Task R1_1_S3_CrashCase_FromFixReview() => CrashAtEveryPoint(new() { [19] = "txez", [10] = "x", [24] = "ez", [3] = "q" }, [19]);
+
+    static async Task CrashAtEveryPoint(Dictionary<int, string> catalogue, int[] failing)
+    {
+        using var reference = new Rig();
+        reference.Api.Catalogue = catalogue;
+        reference.Api.FailingIds.UnionWith(failing);
+        await reference.RunUntilIdle();
+        var referenceCalls = reference.Api.Calls.Count;
+        var crashes = Enumerable.Range(1, referenceCalls).Select(k => (Call: (int?)k, Upsert: (int?)null, BeforeCommit: false))
+            .Concat(Enumerable.Range(1, reference.Heroes.Upserts).SelectMany(k => new[] { (Call: (int?)null, Upsert: (int?)k, BeforeCommit: true), (Call: (int?)null, Upsert: (int?)k, BeforeCommit: false) }));
+
+        foreach (var crash in crashes)
+        {
             using var rig = new Rig();
             rig.Api.Catalogue = catalogue;
             rig.Api.FailingIds.UnionWith(failing);
-            if (crashPoint > 0 && reference.Heroes.Upserts > 0)
-                (rig.Heroes.CrashAtUpsert, rig.Heroes.CrashBeforeCommit) = (1 + crashSeed % reference.Heroes.Upserts, crashPoint == 1);
-            else rig.Api.CrashAtCall = 1 + crashSeed % referenceCalls;
+            (rig.Api.CrashAtCall, rig.Heroes.CrashAtUpsert, rig.Heroes.CrashBeforeCommit) = crash;
 
             await rig.RunUntilCrash();
             Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
@@ -313,7 +320,19 @@ public class CatalogueSweepTests
             Assert.Equal(reference.Absent(), rig.Absent());
             Assert.Equal("1", rig.Kv(Model.Kv.CatalogueComplete));
             Assert.InRange(rig.Api.Calls.Count, referenceCalls, referenceCalls + 1);
-        }, iter: 80, seed: "0Pz6cK1vYt3N");
+        }
+    }
+
+    [Fact]
+    public void R1_4_EnsureMaxKnownId_WritesTheHigherOfKvAndTheSetting()
+    {
+        using var rig = new Rig();
+        rig.Store.EnsureMaxKnownId(40);
+        Assert.Equal("40", rig.Kv(Model.Kv.MaxKnownId));
+        rig.Store.Set((Model.Kv.MaxKnownId, "900"));
+        rig.Store.EnsureMaxKnownId(40);
+        Assert.Equal("900", rig.Kv(Model.Kv.MaxKnownId));
+    }
 
     [Fact]
     public async Task R1_1_AnIdAnsweredWithAnotherId_IsCalledOnce_AndMarkedFailed()
