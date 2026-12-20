@@ -52,7 +52,7 @@ ID prefixes:
 | R1.4 | Serve every query from the cache, and record when each hero was fetched | `HeroService` depends only on the repository; every card and tool result shows `fetched_at` | 5 |
 | R1.5 | Rate limits, timeouts and bad responses don't crash the product or show raw errors | Each injected fault leaves both hosts running; the web shows fixed status text | 4, 7 |
 | R1.6 | The token is never committed, logged or shown | A sentinel token is found in no log, exception, page, `/health` output or MCP result | 4, 7, 8 |
-| R2.1 | A list of heroes with search and paging | Search by name over the cache, 20 to a page | 7 |
+| R2.1 | A list of heroes with search, paging and an A–Z index | Search by name over the cache, or browse by first letter; Web shows 100 rows a page, MCP 20 ([addendum](hero-lookup-web-index.md)) | 7 |
 | R2.2 | A hero card with image, gender, race, height, weight, eye and hair colour | The image and the 6 appearance fields render, with "Unknown" or a placeholder where needed | 7 |
 | R3.1 | Hero search and details for an agent, from the same cache | `search_heroes` and `get_hero` pass in MCP Inspector and in Claude Code | 8 |
 | OPT-SQUAD | A squad tool: size and stats in, a team with a reason per hero out | Property tests; one live call from Claude Code | 9 |
@@ -78,7 +78,7 @@ Each CUJ has one end-to-end (E2E) test, listed in the plan.
 
 | # | Given | When | Then |
 | --- | --- | --- | --- |
-| 1 | The catalogue is complete | A person searches "batman" | Rows start "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". Each card shows the image, the 6 appearance fields ("Unknown" where null) and "Data from … UTC (n days old)". No request is reserved |
+| 1 | The catalogue is complete | A person searches "batman" (amended: then opens #70; see [addendum](hero-lookup-web-index.md)) | Rows start "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". Each card shows the image, the 6 appearance fields ("Unknown" where null) and "Data from … UTC (n days old)". No request is reserved |
 | 2 | An empty database and a valid token | Web starts | The sweep loads the catalogue at one call every 10 s. The status line reads "Catalogue loading: N of M ids checked", then "Catalogue: K heroes, updated …" |
 | 3 | The budget is spent, or the API is down | A person searches | Results come from the cache as usual, and the status line adds "Updates paused until HH:MM UTC" |
 | 4 | The token is rejected or missing | The sweep tries a call | The sweep stops. The status line says "Live updates are unavailable; showing saved data". `/health` and the MCP `catalogue` block show `updates: denied` |
@@ -209,6 +209,7 @@ Every result carries a `catalogue` block with the same fields as `/health`, plus
 
 ### Web (Heroes.Web)
 
+*   **Amended** by [hero-lookup-web-index.md](hero-lookup-web-index.md): an A–Z index, rows as links, and the card in a panel beside the list. The lines below describe the first version.
 *   **`/?q=&page=`:** a GET search form, the status line, "Oldest data on this page: …", and 20 rows.
     *   Each row is a closed `<details>`. Its summary starts "Name, Full name, Publisher, #id", and its body is a `HeroCard`.
 *   **`HeroCard`:** the image or the placeholder, the 6 appearance fields, the data age, and "Same full name: Giant-Man #282, …".

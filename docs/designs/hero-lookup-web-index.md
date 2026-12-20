@@ -134,6 +134,9 @@ These assertions change with this design; the assertion keeps its meaning, only 
 | `HeroCardTests.R2_1_RowSummary_OmitsUnknownParts` | Selects `a.hero-row`; same expected text |
 | `WebJourneyTests.E2E_CUJ1_SearchBatman_ShowsBothLabelled_NoApiCall` | Rows from `a.hero-row`; the card from `/?q=batman&open=69` in `#card .hero-card`; same field, image and age assertions, plus the stats box |
 
+| `WebJourneyTests.E2E_CUJ3_…` (budget spent) | Rows from `a.hero-row` instead of `details.hero-row > summary`; same assertion (missed in review, found while building) |
+| `HeroCardTests.Render` (helper) | Passes `SameFullName` and `Now` only to `HeroCard`, since `HeroRow` no longer takes them; no assertion changes |
+
 Every other existing test keeps its assertions. `HeroRow.razor` stays, now rendering the row link.
 
 ## Alternatives Considered

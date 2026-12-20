@@ -29,9 +29,14 @@ public static class StatusText
         return string.Join(" ", parts);
     }
 
-    public static string NotFound(string query, CatalogueStatus status)
+    public static string NotFound(string query, CatalogueStatus status) => Missing($"No hero matches \"{query}\".", status);
+
+    /// <summary>The card panel's text for an <c>open</c> id that isn't stored, with the same loading and failed-ids notes.</summary>
+    public static string NotStored(int id, CatalogueStatus status) => Missing($"No hero #{id} in the cache.", status);
+
+    static string Missing(string headline, CatalogueStatus status)
     {
-        var parts = new List<string> { $"No hero matches \"{query}\"." };
+        var parts = new List<string> { headline };
         if (!status.Complete) parts.Add("The catalogue is still loading.");
         if (status.FailedIds > 0) parts.Add(FailedSentence(status.FailedIds));
         return string.Join(" ", parts);
