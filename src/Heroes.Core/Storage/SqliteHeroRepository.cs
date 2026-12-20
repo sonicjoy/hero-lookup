@@ -12,6 +12,10 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
         eye_colour, hair_colour, intelligence, strength, speed, durability, power, combat, raw_json, fetched_at
         """;
 
+    // Shared by both searches, so a stat search sorted by name orders exactly like the plain search.
+    const string NameMatches = "instr(name_norm, $q) > 0";
+    const string NameOrder = "name COLLATE NOCASE, name, id";
+
     const string Upsert = $"""
         INSERT INTO heroes({Columns}) VALUES ($id, $name, $name_norm, $full_name, $full_name_key, $publisher, $alignment,
           $gender, $race, $height_cm, $weight_kg, $eye_colour, $hair_colour, $intelligence, $strength, $speed,
@@ -51,12 +55,12 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
     {
         using var connection = connections.Open();
         using var count = connection.CreateCommand();
-        count.CommandText = "SELECT COUNT(*) FROM heroes WHERE instr(name_norm, $q) > 0;";
+        count.CommandText = $"SELECT COUNT(*) FROM heroes WHERE {NameMatches};";
         count.Parameters.AddWithValue("$q", normalisedQuery);
         var total = Convert.ToInt32(count.ExecuteScalar(), CultureInfo.InvariantCulture);
 
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE instr(name_norm, $q) > 0 ORDER BY name COLLATE NOCASE, name, id LIMIT $limit OFFSET $offset;";
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE {NameMatches} ORDER BY {NameOrder} LIMIT $limit OFFSET $offset;";
         cmd.Parameters.AddWithValue("$q", normalisedQuery);
         cmd.Parameters.AddWithValue("$limit", limit);
         cmd.Parameters.AddWithValue("$offset", offset);
@@ -67,14 +71,13 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
     {
         // The column name goes into the SQL, so it must be one of the six stat columns.
         if (!Powerstats.Names.Contains(stat)) throw new ArgumentException($"Not a stat: {stat}", nameof(stat));
-        const string matches = "instr(name_norm, $q) > 0";
         var kept = $"{stat} IS NOT NULL AND ($min IS NULL OR {stat} >= $min)";
         using var connection = connections.Open();
         using var count = connection.CreateCommand();
-        count.CommandText = $"SELECT IFNULL(SUM({kept}), 0), IFNULL(SUM({stat} IS NULL), 0) FROM heroes WHERE {matches};";
+        count.CommandText = $"SELECT IFNULL(SUM({kept}), 0), IFNULL(SUM({stat} IS NULL), 0) FROM heroes WHERE {NameMatches};";
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE {matches} AND {kept} ORDER BY " +
-            (sortByStat ? $"{stat} DESC, " : "") + "name COLLATE NOCASE, name, id LIMIT $limit OFFSET $offset;";
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE {NameMatches} AND {kept} ORDER BY " +
+            (sortByStat ? $"{stat} DESC, " : "") + $"{NameOrder} LIMIT $limit OFFSET $offset;";
         foreach (var c in new[] { count, cmd })
         {
             c.Parameters.AddWithValue("$q", normalisedQuery);
@@ -91,11 +94,12 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
         return Task.FromResult<(IReadOnlyList<Hero>, int, int)>((Read(cmd), total, excluded));
     }
 
+    /// <summary>Every hero, without <c>raw_json</c> (returned empty): the squad needs only the mapped fields.</summary>
     public Task<IReadOnlyList<Hero>> GetAllAsync(CancellationToken ct = default)
     {
         using var connection = connections.Open();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = $"SELECT {Columns} FROM heroes ORDER BY id;";
+        cmd.CommandText = $"SELECT {Columns.Replace("raw_json", "'' AS raw_json", StringComparison.Ordinal)} FROM heroes ORDER BY id;";
         return Task.FromResult<IReadOnlyList<Hero>>(Read(cmd));
     }
 

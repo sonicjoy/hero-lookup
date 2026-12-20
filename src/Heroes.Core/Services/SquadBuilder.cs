@@ -19,8 +19,6 @@ public static class SquadBuilder
 {
     public const int MaxSize = 10;
 
-    public static readonly string[] Alignments = ["good", "bad", "neutral"];
-
     public static Squad Build(IReadOnlyList<Hero> heroes, SquadRequest request)
     {
         var stats = request.Stats;

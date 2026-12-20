@@ -492,6 +492,31 @@ public class CatalogueSweepTests
     }
 
     [Fact]
+    public async Task R1_1_AProbeAnsweredWithAnotherId_DoesNotWidenTheRange()
+    {
+        using var rig = new Rig();
+        rig.Api.Catalogue = new() { [1] = "Abe", [InitialMax + 20] = "Xyz" };   // no search letter: only a wrong answer brings it
+        rig.Api.WrongIdAnswers[InitialMax + 1] = InitialMax + 20;
+        Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+        Assert.Equal(InitialMax, rig.Store.Read(InitialMax).MaxKnownId);
+        Assert.Equal("Xyz", rig.StoredHeroes()[InitialMax + 20]);
+    }
+
+    [Fact]
+    public async Task R1_1_AProbeHit_KeepsAHeroAlreadyStoredAtASkippedId()
+    {
+        using var rig = new Rig();
+        // Gap-fill's id 5 is answered with hero 32, which is stored above the range; the probe of 32 then fails and 33 hits.
+        rig.Api.Catalogue = new() { [1] = "Abe", [5] = "Byt", [InitialMax + 2] = "Xyz", [InitialMax + 3] = "Tyz" };
+        rig.Api.WrongIdAnswers[5] = InitialMax + 2;
+        rig.Api.FailingIds.Add(InitialMax + 2);
+        Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
+        Assert.Equal(InitialMax + 3, rig.Store.Read(InitialMax).MaxKnownId);
+        Assert.Equal("Xyz", rig.StoredHeroes()[InitialMax + 2]);
+        Assert.Equal("invalid", rig.Absent()[InitialMax + 1]);
+    }
+
+    [Fact]
     public async Task R1_1_ProbeFindsAHeroAboveTheRange_WhoseNameHasNoneOfTheLetters()
     {
         using var rig = new Rig();

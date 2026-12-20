@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Heroes.Core.Model;
+using Heroes.Core.Services;
 
 namespace Heroes.Mcp;
 
@@ -40,12 +41,17 @@ public sealed record GetHeroResult(IReadOnlyList<HeroDto> Heroes, IReadOnlyList<
 /// <summary>A squad member: <c>stats</c> holds the chosen stats only.</summary>
 public sealed record SquadMemberDto(int Id, string Name, string? FullName, string? Publisher, IReadOnlyDictionary<string, int> Stats, string Reason, string FetchedAt);
 
-/// <summary>For one chosen stat: the squad's best value and the squad's mean, to one decimal place.</summary>
-public sealed record StatSummaryDto(int Best, double Average);
+/// <summary><c>per_stat</c>: for each chosen stat, the squad's best value and mean (one decimal place).</summary>
+public sealed record SquadResult(IReadOnlyList<SquadMemberDto> Squad, IReadOnlyDictionary<string, StatSummary> PerStat, SquadPool Pool, CatalogueBlock Catalogue);
 
-public sealed record SquadPoolDto(int Eligible, int LeftOutUnknown, int LeftOutAlignment, IReadOnlyList<string> LeftOutSameFullName);
+/// <summary>The codes an error result carries; <see cref="All"/> is the output schema's enum.</summary>
+public static class ToolErrorCode
+{
+    public const string CatalogueLoading = "catalogue_loading";
+    public const string InvalidArgument = "invalid_argument";
+    public const string InternalError = "internal_error";
+    public static readonly string[] All = [CatalogueLoading, InvalidArgument, InternalError];
+}
 
-public sealed record SquadResult(IReadOnlyList<SquadMemberDto> Squad, IReadOnlyDictionary<string, StatSummaryDto> PerStat, SquadPoolDto Pool, CatalogueBlock Catalogue);
-
-/// <summary>The structured content of an error result. Codes: <c>catalogue_loading</c>, <c>invalid_argument</c>, <c>internal_error</c>.</summary>
+/// <summary>The structured content of an error result; <c>code</c> is one of <see cref="ToolErrorCode.All"/>.</summary>
 public sealed record ToolError(string Code, string Message);

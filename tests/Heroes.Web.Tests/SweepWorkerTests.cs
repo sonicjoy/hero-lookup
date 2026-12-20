@@ -27,4 +27,18 @@ public class SweepWorkerTests
     [Fact]
     public void R1_5_RepeatedErrors_DoubleTheDelay_FromOneToThirtyMinutes() =>
         Assert.Equal([1, 2, 4, 8, 16, 30, 30], Enumerable.Range(1, 7).Select(n => SweepWorker.DelayAfterError(n).TotalMinutes));
+
+    // Task.Delay with a TimeProvider takes at most about 49.7 days; a longer wait must not stop the worker.
+    [Theory]
+    [InlineData(50)]
+    [InlineData(3650)]
+    public async Task R1_1_DelayFor_ALongTtl_StaysWithinWhatTaskDelayTakes(int ttlDays)
+    {
+        var delay = SweepWorker.DelayFor(new SweepStep.Done(), Now.ToUnixTimeMilliseconds(), Now, TimeSpan.FromDays(ttlDays));
+        Assert.Equal(SweepWorker.MaxWait, delay);
+        using var cts = new CancellationTokenSource();
+        var wait = Task.Delay(delay, TimeProvider.System, cts.Token);
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
+    }
 }

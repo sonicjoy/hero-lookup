@@ -261,6 +261,12 @@ public class McpServerSmokeTests
             Assert.Equal(["size", "stats"], squad.GetProperty("required").EnumerateArray().Select(r => r.GetString()));
             Assert.Equal((1, 10), (squad.GetProperty("properties").GetProperty("size").GetProperty("minimum").GetInt32(), squad.GetProperty("properties").GetProperty("size").GetProperty("maximum").GetInt32()));
             Assert.Equal(Heroes.Core.Model.Powerstats.Names, squad.GetProperty("properties").GetProperty("stats").GetProperty("items").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
+            Assert.Equal("integer", squad.GetProperty("properties").GetProperty("size").GetProperty("type").GetString());
+            Assert.Equal("array", squad.GetProperty("properties").GetProperty("stats").GetProperty("type").GetString());
+            Assert.Equal("array", ids.GetProperty("properties").GetProperty("ids").GetProperty("type").GetString());
+            var search = tools["search_heroes"].ProtocolTool.InputSchema.GetProperty("properties");
+            Assert.Equal([.. Heroes.Core.Model.Powerstats.Names, null], search.GetProperty("stat").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));   // optional, so null too
+            Assert.Equal(["name", "stat", null], search.GetProperty("sort_by").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
             foreach (var tool in tools.Values.Select(t => t.ProtocolTool))
             {
                 Assert.True(tool.Annotations?.ReadOnlyHint);

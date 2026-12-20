@@ -78,6 +78,14 @@ public class McpJourneyTests
             .OfType<string>().ToList();   // a NULL key comes back as DBNull and is left out
         Assert.Equal(keys.Count, keys.Distinct().Count());
         Assert.True(structured.GetProperty("pool").GetProperty("eligible").GetInt32() > 0);
+
+        // Among good heroes, the 10 fastest by speed then id include two records of one full name (Impulse, #340, is the
+        // second): only one may be picked, and the other is listed.
+        var single = McpHost.Structured(await host.CallAsync("build_squad", new() { ["size"] = 10, ["stats"] = new[] { "speed" }, ["alignment"] = "good" }));
+        var singleKeys = single.GetProperty("squad").EnumerateArray()
+            .Select(m => Seeder.Scalar(host.DatabasePath, $"SELECT full_name_key FROM heroes WHERE id = {m.GetProperty("id").GetInt32()};")).OfType<string>().ToList();
+        Assert.Equal(singleKeys.Count, singleKeys.Distinct().Count());
+        Assert.Contains(single.GetProperty("pool").GetProperty("left_out_same_full_name").EnumerateArray(), l => l.GetString()!.EndsWith("#340", StringComparison.Ordinal));
     }
 
     [Fact]

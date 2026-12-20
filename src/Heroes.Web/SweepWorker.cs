@@ -43,7 +43,13 @@ public sealed class SweepWorker(CatalogueSweep sweep, SweepStore store, SweepOpt
     public static TimeSpan DelayAfterError(int consecutiveErrors) =>
         TimeSpan.FromMinutes(Math.Min(30, Math.Pow(2, Math.Min(consecutiveErrors, 6) - 1)));
 
-    /// <summary>Called → 10 s; Waiting → until then; Done → until sweep_completed_at + Ttl.</summary>
+    /// <summary>
+    /// The longest single wait, just under what Task.Delay with a TimeProvider takes (about 49.7 days), so a long Ttl
+    /// doesn't throw. Waking early is harmless: a catalogue that is still fresh makes no calls, and the worker waits again.
+    /// </summary>
+    public static readonly TimeSpan MaxWait = TimeSpan.FromDays(49);
+
+    /// <summary>Called → 10 s; Waiting → until then; Done → until sweep_completed_at + Ttl; never more than <see cref="MaxWait"/>.</summary>
     public static TimeSpan DelayFor(SweepStep step, long? sweepCompletedAtMs, DateTimeOffset now, TimeSpan ttl)
     {
         var delay = step switch
@@ -52,6 +58,6 @@ public sealed class SweepWorker(CatalogueSweep sweep, SweepStore store, SweepOpt
             SweepStep.Done when sweepCompletedAtMs is { } done => DateTimeOffset.FromUnixTimeMilliseconds(done) + ttl - now,
             _ => CallSpacing,
         };
-        return delay < TimeSpan.Zero ? TimeSpan.Zero : delay;
+        return delay < TimeSpan.Zero ? TimeSpan.Zero : delay > MaxWait ? MaxWait : delay;
     }
 }

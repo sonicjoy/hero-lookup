@@ -27,7 +27,7 @@ public static partial class HeroMapper
             return new Hero(
                 id, name, NormaliseName(name), fullName, FullNameKey(fullName),
                 Publisher: Text(Str(bio, "publisher")),
-                Alignment: OneOf(Str(bio, "alignment"), "good", "bad", "neutral"),
+                Alignment: OneOf(Str(bio, "alignment"), Alignments.All),
                 Gender: OneOf(Str(look, "gender"), "Male", "Female"),
                 Race: Text(Str(look, "race")),
                 HeightCm: HeightCm(Child(look, "height")),

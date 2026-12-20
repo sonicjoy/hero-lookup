@@ -27,6 +27,12 @@ public sealed record Hero(
     public static string OneLine(string text) => new string([.. text.Select(c => char.IsControl(c) || c is '\u2028' or '\u2029' ? ' ' : c)]).Trim();
 }
 
+/// <summary>The alignments the mapper keeps; anything else is mapped to null.</summary>
+public static class Alignments
+{
+    public static readonly string[] All = ["good", "bad", "neutral"];
+}
+
 public sealed record Powerstats(int? Intelligence, int? Strength, int? Speed, int? Durability, int? Power, int? Combat)
 {
     public static readonly string[] Names = ["intelligence", "strength", "speed", "durability", "power", "combat"];

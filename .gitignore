@@ -35,3 +35,6 @@ spike/spike-output/fixtures/akabab/all.json
 publish/
 StrykerOutput/
 *.db*
+
+# Local settings that could hold a token
+appsettings.Development.json

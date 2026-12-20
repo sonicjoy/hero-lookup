@@ -37,11 +37,11 @@ public sealed partial class HeroTools(HeroService heroes, TimeProvider time, Swe
         [Description("name or stat. Defaults to stat when a stat is given; stat needs stat.")] string? sort_by = null,
         CancellationToken ct = default) => Run(async () =>
     {
-        if (query is { Length: > HeroService.MaxQueryLength }) return Error("invalid_argument", $"query is longer than {HeroService.MaxQueryLength} characters.");
-        if (page is < 1) return Error("invalid_argument", "page must be 1 or more.");
-        if (stat is not null && !Powerstats.Names.Contains(stat)) return Error("invalid_argument", $"stat must be one of {string.Join(", ", Powerstats.Names)}.");
-        if (sort_by is not null and not ("name" or "stat")) return Error("invalid_argument", "sort_by must be name or stat.");
-        if (stat is null && (min is not null || sort_by == "stat")) return Error("invalid_argument", "min and sort_by=stat need a stat.");
+        if (query is { Length: > HeroService.MaxQueryLength }) return Error(ToolErrorCode.InvalidArgument, $"query is longer than {HeroService.MaxQueryLength} characters.");
+        if (page is < 1) return Error(ToolErrorCode.InvalidArgument, "page must be 1 or more.");
+        if (stat is not null && !Powerstats.Names.Contains(stat)) return Error(ToolErrorCode.InvalidArgument, $"stat must be one of {string.Join(", ", Powerstats.Names)}.");
+        if (sort_by is not null and not ("name" or "stat")) return Error(ToolErrorCode.InvalidArgument, "sort_by must be name or stat.");
+        if (stat is null && (min is not null || sort_by == "stat")) return Error(ToolErrorCode.InvalidArgument, "min and sort_by=stat need a stat.");
         var result = stat is null
             ? await heroes.SearchAsync(query, page ?? 1, ct)
             : await heroes.SearchByStatAsync(query, page ?? 1, new StatQuery(stat, min, sort_by != "name"), ct);
@@ -57,7 +57,7 @@ public sealed partial class HeroTools(HeroService heroes, TimeProvider time, Swe
         [Description("1 to 10 hero ids.")] int[]? ids = null,
         CancellationToken ct = default) => Run(async () =>
     {
-        if (ids is null || ids.Length is < 1 or > MaxIds) return Error("invalid_argument", $"ids must hold 1 to {MaxIds} ids.");
+        if (ids is null || ids.Length is < 1 or > MaxIds) return Error(ToolErrorCode.InvalidArgument, $"ids must hold 1 to {MaxIds} ids.");
         var distinct = ids.Distinct().ToList();
         var lookup = await heroes.GetAsync(distinct, ct);
         if (lookup.Status.HeroesCached == 0) return CatalogueLoading();
@@ -104,7 +104,7 @@ public sealed partial class HeroTools(HeroService heroes, TimeProvider time, Swe
         Content = [new TextContentBlock { Text = message }],
     };
 
-    static CallToolResult CatalogueLoading() => Error("catalogue_loading", CatalogueLoadingMessage);
+    static CallToolResult CatalogueLoading() => Error(ToolErrorCode.CatalogueLoading, CatalogueLoadingMessage);
 
     /// <summary>A missing file or one without the schema means Web has never loaded it; anything else is an internal error.</summary>
     async Task<CallToolResult> Run(Func<Task<CallToolResult>> tool, CancellationToken ct)
@@ -117,7 +117,7 @@ public sealed partial class HeroTools(HeroService heroes, TimeProvider time, Swe
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             log.LogError("Tool failed: {Type}", e.GetType().Name);
-            return Error("internal_error", "Something went wrong reading the cache.");
+            return Error(ToolErrorCode.InternalError, "Something went wrong reading the cache.");
         }
     }
 }
