@@ -20,6 +20,12 @@ The design is [docs/designs/hero-lookup.md](docs/designs/hero-lookup.md). Decisi
 
 Every request is first reserved in the `api_calls` table, within 10 a minute and 500 a day. A complete cycle costs 13 requests. A cycle reruns when the data is 7 days old. A failure pauses the sweep, starting at 1 minute and doubling up to 30. There are no automatic retries.
 
+**How the budget is read.** The brief says "no more than 10 requests a minute and 500 a day", then "There are about 730 heroes, so you can't fetch everything on demand". We read the limits as **requests**, as the bold text says. One letter search returns hundreds of heroes, so a full load fits in 13 requests. The second sentence could also mean the limit counts **heroes returned**. That reading is not built, and it is a small change, because the budget already sums a `units` column per request:
+
+*   the sweep uses `/id` only (one hero per request, 1 unit) and skips the letter searches;
+*   a first load of about 732 heroes then takes 2 days at 500 a day, and a weekly refresh costs another 732 over about 1.5 days;
+*   lookups, the status line and MCP are unchanged; "Catalogue loading" and "Updates paused" already cover the longer load.
+
 **Lookups never call the API.** Search and details read SQLite only, so they still answer when the API is down or the budget is spent. The status line and the MCP `catalogue` block then say so.
 
 ## Setup
