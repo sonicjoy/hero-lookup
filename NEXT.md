@@ -4,7 +4,7 @@ What we'd do next, including every cut. Each item is named once.
 
 ## Cuts
 
-*(none yet)*
+*   None. Both extras (X-STAT and OPT-SQUAD) were built inside the schedule. The optional Stryker run on `SqliteRequestBudget` was not done.
 
 ## Deferred
 
@@ -13,6 +13,8 @@ What we'd do next, including every cut. Each item is named once.
 *   **`open=` permalinks:** a URL that opens one hero's card.
 *   **An image cache served by Web.**
 *   **Snapshot paging:** stable pages while the sweep inserts rows.
+*   **Heroes stored above the id range:** a hero that a letter search returns more than 100 ids above `max_known_id` is stored but never re-checked by `/id`, so if the API drops it, it stays until `--reset-cache`. A refresh or expiry rule for these rows is needed.
+*   **The live smoke run** (design: Verification Plan) and a Claude Code / MCP Inspector session against the published server: both need the author.
 
 ## Production swaps
 
