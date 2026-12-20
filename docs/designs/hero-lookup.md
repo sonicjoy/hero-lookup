@@ -129,12 +129,13 @@ The solution has three projects:
 1.  **Letter searches.** Search each of `a o e i - u s q` that isn't in `letters_done`. Upsert the results, then add the letter.
     *   These 8 letters cover every name in akabab's data, and step 2 catches anyone they miss.
     *   A letter is searched once a cycle: one that fails is marked done anyway, after the failure's pause. Gap-fill then fetches its heroes (at most 28 ids, for `a`).
-2.  **Gap-fill.** Call `/id` for each id from 1 to `max_known_id` (732 at first; raised only by an answered probe, or by a letter search hit at most 100 above it) that this cycle hasn't touched: an id with no `heroes` row whose `fetched_at`, and no `absent_ids` row whose `checked_at`, is after `coalesce(sweep_completed_at, 0)`.
+2.  **Gap-fill.** Call `/id` for each id from 1 to `max_known_id` (`Catalogue:MaxKnownId`, 732 by default, at first; raised only by an answered probe, or by a letter search hit at most 100 above the current `max_known_id`, which an earlier letter in the same cycle may already have raised) that this cycle hasn't touched: an id with no `heroes` row whose `fetched_at`, and no `absent_ids` row whose `checked_at`, is after `coalesce(sweep_completed_at, 0)`.
     *   This one rule covers a cold start, a new hero at an unused id, a hero renamed so that no letter search returns it, and an id that failed or was invalid last cycle.
     *   A hero stored by `/id` deletes any `absent_ids` row for its id. A result of "invalid id" deletes the `heroes` row and writes an `invalid` row. Any other failure, including a record the mapper skipped, writes a `failed` row and keeps the old hero.
     *   Every call touches its id, so no id is called twice in a cycle. Today the letters return all 732 ids, so gap-fill costs nothing.
-3.  **Probe.** Call `/id` for id `max_known_id + 1 + probes_done`, until `probes_done` reaches 5. A hero found is stored, `max_known_id` becomes its id and `probes_done` resets to 0, so the window moves on; the probe ids it skipped get `invalid` rows (unless they hold a hero), so gap-fill doesn't call them again this cycle. A hero in any other answer with a higher id is stored but doesn't raise `max_known_id`, so one bad id can't send gap-fill walking toward it. Any other result adds 1 to `probes_done` and writes no row, so those ids are probed again next cycle. Because the count is in `kv`, a restart or a failure never repeats a probe.
+3.  **Probe.** Call `/id` for id `max_known_id + 1 + probes_done`, until `probes_done` reaches 5. A hero found is stored, `max_known_id` becomes its id and `probes_done` resets to 0, so the window moves on; the probe ids it skipped get `invalid` rows (unless they hold a hero), so gap-fill doesn't call them again this cycle. A hero in any other answer with a higher id is stored but doesn't raise `max_known_id`, so one bad id can't send gap-fill walking toward it. Any other result adds 1 to `probes_done` and writes no row: those ids are probed again next cycle, unless a later probe in the cycle hits, which gives them the `invalid` rows above. Because the count is in `kv`, a restart or a failure never repeats a probe.
     *   This finds new heroes above the known range whatever their names, for 5 requests a cycle. A new id more than 5 past the last known one, on a hero whose name has none of the 8 letters, can't be found: the API has no endpoint that lists ids.
+    *   A hero stored above the range (from a letter hit more than 100 past it, or an answer for another id) is refreshed only while a letter search returns it; `/id` never re-checks it. NEXT.md lists this and the sweep's other known limits.
 4.  **Finish.** In one transaction, set `catalogue_complete = 1` and `sweep_completed_at`, and clear `letters_done` and `probes_done`.
 
 What follows from those rules:
@@ -433,7 +434,8 @@ A step with no invariant to state says so, and why. Test names start with the go
             *   Start with the highest average. Then repeatedly add the hero who raises the score most, with ties going to the higher average and then the lower id.
             *   Once every chosen stat is at its pool best, fill by average.
             *   Skip any hero whose non-null `full_name_key` is already in the squad, and list it.
-        *   **Reasons:** a member gets "{stat} {value}, the squad's best", using the first chosen stat, in request order, where it holds the best. Otherwise it gets "average {n}", rounded to an integer.
+        *   **Reasons:** a member gets "{stat} {value}, the squad's best", using the first chosen stat, in request order, where it holds the best (a tie counts as holding it). Otherwise it gets "average {n}", rounded half away from zero.
+        *   **Settled during the build** (the step was silent): `per_stat.average` is the squad's mean for that stat, to one decimal place; a member's `stats` holds the chosen stats only; stat names, `sort_by` and alignment are lower case and matched exactly; a hero with an unknown chosen stat counts in `left_out_unknown` even if its alignment also differs; `left_out_same_full_name` lists every eligible non-member whose full name a member holds, by id; the text has one line per member, "Label: reason".
         *   **E2E:** CUJ 7.
         *   **Properties:**
             *   the squad is no larger than requested;
@@ -448,7 +450,7 @@ A step with no invariant to state says so, and why. Test names start with the go
         *   the README: setup, the token, a local database path, how to run, the runbook, and how the time was spent;
         *   NEXT.md: the cuts; the deferred tests; re-mapping stored rows from `raw_json` when the mapper changes; `open=` permalinks (a URL that opens one hero's card); an image cache served by Web; snapshot paging (stable pages while the sweep inserts rows); and the production swaps;
         *   the PR description and `docs/decisions.md`.
-    *   **Secrets scan:** `git grep -c -F "$TOKEN"`, with the token read from user secrets. It prints counts only, and is skipped when no token is set.
+    *   **Secrets scan:** the README's one-line PowerShell command. It reads the token from user secrets without printing it, passes it to `git grep -c -F -f -` on stdin, and searches every commit not on a remote plus the working tree. It prints counts only and the number of commits scanned, and says SKIPPED when no token is set or no commit is unpushed. Commit messages are not scanned.
     *   **Tier:** basic. Docs have no invariant to state.
     *   **Check:** a fresh clone, following only the README, ends with `dotnet test` green.
 
