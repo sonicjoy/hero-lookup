@@ -50,6 +50,85 @@ public class McpExampleTests(SeededDb db) : IClassFixture<SeededDb>
         Assert.Equal(0, Structured(r).GetProperty("excluded_unknown").GetInt32());
     }
 
+    // X-STAT arguments.
+    [Theory]
+    [InlineData(null, 50, null)]        // min without stat
+    [InlineData(null, null, "stat")]    // sort_by=stat without stat
+    [InlineData("luck", null, null)]    // not a stat
+    [InlineData("Speed", null, null)]   // names are lower case
+    [InlineData("speed", null, "height")]
+    public async Task X_STAT_BadArguments_AreInvalid(string? stat, int? min, string? sortBy) =>
+        AssertError(await db.Tools.SearchHeroes(null, null, stat, min, sortBy), "invalid_argument");
+
+    [Fact]
+    public async Task X_STAT_SortByName_WithoutStat_IsTheNameSearch()
+    {
+        var r = Structured(await db.Tools.SearchHeroes("bat", null, null, null, "name"));
+        Assert.Equal(Structured(await db.Tools.SearchHeroes("bat")).GetProperty("heroes").GetRawText(), r.GetProperty("heroes").GetRawText());
+    }
+
+    [Fact]
+    public async Task X_STAT_StatValue_OnlyWithAStat()
+    {
+        var plain = Structured(await db.Tools.SearchHeroes("batman")).GetProperty("heroes").EnumerateArray().ToList();
+        Assert.All(plain, h => Assert.False(h.TryGetProperty("stat_value", out _)));
+        var withStat = Structured(await db.Tools.SearchHeroes("batman", null, "intelligence")).GetProperty("heroes").EnumerateArray().ToList();
+        Assert.NotEmpty(withStat);
+        Assert.All(withStat, h => Assert.Equal(db.Heroes.Single(x => x.Id == h.GetProperty("id").GetInt32()).Stats.Intelligence, h.GetProperty("stat_value").GetInt32()));
+    }
+
+    [Fact]
+    public async Task X_STAT_MinIsInclusive_AndResultsSortByTheStatThenName()
+    {
+        var known = db.Heroes.Where(h => h.Stats.Speed is not null).ToList();
+        var min = known.Select(h => h.Stats.Speed!.Value).OrderDescending().ElementAt(5);
+        var r = Structured(await db.Tools.SearchHeroes(null, null, "speed", min));
+        var expected = known.Where(h => h.Stats.Speed >= min)
+            .OrderByDescending(h => h.Stats.Speed).ThenBy(h => h.Name.ToLowerInvariant(), StringComparer.Ordinal).ThenBy(h => h.Name, StringComparer.Ordinal).ThenBy(h => h.Id)
+            .Take(HeroService.PageSize).Select(h => h.Id);
+        Assert.Equal(expected, r.GetProperty("heroes").EnumerateArray().Select(h => h.GetProperty("id").GetInt32()));
+        Assert.Equal(db.Heroes.Count(h => h.Stats.Speed is null), r.GetProperty("excluded_unknown").GetInt32());
+    }
+
+    [Fact]
+    public async Task X_STAT_SortByName_KeepsTheFilter()
+    {
+        var r = Structured(await db.Tools.SearchHeroes(null, null, "strength", 100, "name"));
+        var expected = db.Heroes.Where(h => h.Stats.Strength >= 100)
+            .OrderBy(h => h.Name.ToLowerInvariant(), StringComparer.Ordinal).ThenBy(h => h.Name, StringComparer.Ordinal).ThenBy(h => h.Id).Take(HeroService.PageSize).Select(h => h.Id);
+        Assert.Equal(expected, r.GetProperty("heroes").EnumerateArray().Select(h => h.GetProperty("id").GetInt32()));
+    }
+
+    // OPT-SQUAD arguments.
+    public static TheoryData<int?, string[]?, string?> BadSquads => new()
+    {
+        { null, ["speed"], null }, { 0, ["speed"], null }, { 11, ["speed"], null },
+        { 3, null, null }, { 3, [], null }, { 3, ["speed", "speed"], null }, { 3, ["luck"], null },
+        { 3, [.. Powerstats.Names, "speed"], null }, { 3, ["speed"], "evil" },
+    };
+
+    [Theory]
+    [MemberData(nameof(BadSquads))]
+    public async Task OPT_SQUAD_BadArguments_AreInvalid(int? size, string[]? stats, string? alignment) =>
+        AssertError(await db.Tools.BuildSquad(size, stats, alignment), "invalid_argument");
+
+    [Fact]
+    public async Task OPT_SQUAD_Result_HasMembersWithChosenStats_PerStat_AndThePool()
+    {
+        var r = await db.Tools.BuildSquad(3, ["combat", "power"], "bad");
+        Assert.NotEqual(true, r.IsError);
+        var s = Structured(r);
+        var members = s.GetProperty("squad").EnumerateArray().ToList();
+        Assert.Equal(3, members.Count);
+        Assert.All(members, m => Assert.Equal(["combat", "power"], m.GetProperty("stats").EnumerateObject().Select(p => p.Name)));
+        Assert.All(members, m => Assert.Equal("bad", db.Heroes.Single(h => h.Id == m.GetProperty("id").GetInt32()).Alignment));
+        Assert.Equal(["combat", "power"], s.GetProperty("per_stat").EnumerateObject().Select(p => p.Name));
+        var pool = s.GetProperty("pool");
+        Assert.Equal(db.Heroes.Count, pool.GetProperty("eligible").GetInt32() + pool.GetProperty("left_out_unknown").GetInt32() + pool.GetProperty("left_out_alignment").GetInt32());
+        var lines = Text(r).Split('\n');
+        Assert.All(members, m => Assert.Contains(lines, l => l.EndsWith($"#{m.GetProperty("id").GetInt32()}: {m.GetProperty("reason").GetString()}", StringComparison.Ordinal)));
+    }
+
     [Fact]
     public async Task R2_1_Search_Miss_IsAnEmptyResult_NotAnError()
     {
@@ -127,6 +206,10 @@ public class McpServerSmokeTests
             ("search_heroes", new() { ["page"] = 0 }),
             ("get_hero", new() { ["ids"] = new[] { 70, 346, 999 } }),
             ("get_hero", new() { ["ids"] = Array.Empty<int>() }),
+            ("search_heroes", new() { ["stat"] = "speed", ["min"] = 50 }),
+            ("search_heroes", new() { ["min"] = 50 }),
+            ("build_squad", new() { ["size"] = 3, ["stats"] = new[] { "speed", "power" } }),
+            ("build_squad", new() { ["size"] = 0, ["stats"] = new[] { "speed" } }),
         };
         foreach (var (tool, args) in calls)
         {
@@ -155,7 +238,7 @@ public class McpServerSmokeTests
     }));
 
     [Fact]
-    public async Task R3_1_ToolsList_TwoReadOnlyTools_WithTheContractNotes()
+    public async Task R3_1_ToolsList_ThreeReadOnlyTools_WithTheContractNotes()
     {
         var folder = Path.Combine(Path.GetTempPath(), "heroes-mcp-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
@@ -169,11 +252,15 @@ public class McpServerSmokeTests
         })))
         {
             var tools = (await client.ListToolsAsync()).ToDictionary(t => t.Name);
-            Assert.Equal(["get_hero", "search_heroes"], tools.Keys.Order());
+            Assert.Equal(["build_squad", "get_hero", "search_heroes"], tools.Keys.Order());   // 3 with the squad (design: Verification Plan)
             var ids = tools["get_hero"].ProtocolTool.InputSchema;
             Assert.Equal(["ids"], ids.GetProperty("required").EnumerateArray().Select(r => r.GetString()));
             Assert.Equal(1, ids.GetProperty("properties").GetProperty("ids").GetProperty("minItems").GetInt32());
             Assert.Equal(10, ids.GetProperty("properties").GetProperty("ids").GetProperty("maxItems").GetInt32());
+            var squad = tools["build_squad"].ProtocolTool.InputSchema;
+            Assert.Equal(["size", "stats"], squad.GetProperty("required").EnumerateArray().Select(r => r.GetString()));
+            Assert.Equal((1, 10), (squad.GetProperty("properties").GetProperty("size").GetProperty("minimum").GetInt32(), squad.GetProperty("properties").GetProperty("size").GetProperty("maximum").GetInt32()));
+            Assert.Equal(Heroes.Core.Model.Powerstats.Names, squad.GetProperty("properties").GetProperty("stats").GetProperty("items").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
             foreach (var tool in tools.Values.Select(t => t.ProtocolTool))
             {
                 Assert.True(tool.Annotations?.ReadOnlyHint);

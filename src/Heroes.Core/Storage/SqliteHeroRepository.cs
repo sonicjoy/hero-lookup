@@ -63,6 +63,42 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
         return Task.FromResult<(IReadOnlyList<Hero>, int)>((Read(cmd), total));
     }
 
+    public Task<(IReadOnlyList<Hero> Heroes, int Total, int ExcludedUnknown)> SearchByStatAsync(string normalisedQuery, string stat, int? min, bool sortByStat, int offset, int limit, CancellationToken ct = default)
+    {
+        // The column name goes into the SQL, so it must be one of the six stat columns.
+        if (!Powerstats.Names.Contains(stat)) throw new ArgumentException($"Not a stat: {stat}", nameof(stat));
+        const string matches = "instr(name_norm, $q) > 0";
+        var kept = $"{stat} IS NOT NULL AND ($min IS NULL OR {stat} >= $min)";
+        using var connection = connections.Open();
+        using var count = connection.CreateCommand();
+        count.CommandText = $"SELECT IFNULL(SUM({kept}), 0), IFNULL(SUM({stat} IS NULL), 0) FROM heroes WHERE {matches};";
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE {matches} AND {kept} ORDER BY " +
+            (sortByStat ? $"{stat} DESC, " : "") + "name COLLATE NOCASE, name, id LIMIT $limit OFFSET $offset;";
+        foreach (var c in new[] { count, cmd })
+        {
+            c.Parameters.AddWithValue("$q", normalisedQuery);
+            c.Parameters.AddWithValue("$min", (object?)min ?? DBNull.Value);
+        }
+        cmd.Parameters.AddWithValue("$limit", limit);
+        cmd.Parameters.AddWithValue("$offset", offset);
+        int total, excluded;
+        using (var r = count.ExecuteReader())
+        {
+            r.Read();
+            (total, excluded) = (r.GetInt32(0), r.GetInt32(1));
+        }
+        return Task.FromResult<(IReadOnlyList<Hero>, int, int)>((Read(cmd), total, excluded));
+    }
+
+    public Task<IReadOnlyList<Hero>> GetAllAsync(CancellationToken ct = default)
+    {
+        using var connection = connections.Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT {Columns} FROM heroes ORDER BY id;";
+        return Task.FromResult<IReadOnlyList<Hero>>(Read(cmd));
+    }
+
     public Task<IReadOnlyList<Hero>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
     {
         if (ids.Count == 0) return Task.FromResult<IReadOnlyList<Hero>>([]);

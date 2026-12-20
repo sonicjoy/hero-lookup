@@ -12,7 +12,7 @@ using ModelContextProtocol.Server;
 namespace Heroes.Mcp;
 
 [McpServerToolType]
-public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOptions sweep, ILogger<HeroTools>? log = null)
+public sealed partial class HeroTools(HeroService heroes, TimeProvider time, SweepOptions sweep, ILogger<HeroTools>? log = null)
 {
     const string Notes =
         " Null means unknown, never 0. Names repeat (there are two Batmen), so identify heroes by id." +
@@ -27,19 +27,28 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
     readonly ILogger log = (ILogger?)log ?? NullLogger.Instance;
 
     [McpServerTool(Name = "search_heroes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(SearchResult))]
-    [Description("Search superheroes by name (case and punctuation ignored, so \"spider man\" finds Spider-Man), 20 to a page, ordered by name then id. An empty query lists everyone." + Notes)]
+    [Description("Search superheroes by name (case and punctuation ignored, so \"spider man\" finds Spider-Man), 20 to a page, ordered by name then id. An empty query lists everyone." +
+        " With a stat, only heroes whose stat is known and at least min are returned, sorted by the stat (highest first) unless sort_by is name; excluded_unknown counts the name matches whose stat is unknown." + Notes)]
     public Task<CallToolResult> SearchHeroes(
         [Description("Part of a hero's name, up to 50 characters. Leave out to list everyone.")] string? query = null,
         [Description("Page number, 1 or more.")] int? page = null,
+        [Description("One of intelligence, strength, speed, durability, power, combat. Filters out heroes whose stat is unknown.")] string? stat = null,
+        [Description("Smallest stat value to return, inclusive. Needs stat.")] int? min = null,
+        [Description("name or stat. Defaults to stat when a stat is given; stat needs stat.")] string? sort_by = null,
         CancellationToken ct = default) => Run(async () =>
     {
         if (query is { Length: > HeroService.MaxQueryLength }) return Error("invalid_argument", $"query is longer than {HeroService.MaxQueryLength} characters.");
         if (page is < 1) return Error("invalid_argument", "page must be 1 or more.");
-        var result = await heroes.SearchAsync(query, page ?? 1, ct);
+        if (stat is not null && !Powerstats.Names.Contains(stat)) return Error("invalid_argument", $"stat must be one of {string.Join(", ", Powerstats.Names)}.");
+        if (sort_by is not null and not ("name" or "stat")) return Error("invalid_argument", "sort_by must be name or stat.");
+        if (stat is null && (min is not null || sort_by == "stat")) return Error("invalid_argument", "min and sort_by=stat need a stat.");
+        var result = stat is null
+            ? await heroes.SearchAsync(query, page ?? 1, ct)
+            : await heroes.SearchByStatAsync(query, page ?? 1, new StatQuery(stat, min, sort_by != "name"), ct);
         if (result.Status.HeroesCached == 0) return CatalogueLoading();
         var catalogue = Catalogue(result.Status);
-        var summaries = result.Heroes.Select(h => new HeroSummary(h.Id, h.Name, h.FullName, h.Publisher, h.Alignment, Iso(h.FetchedAtMs))).ToList();
-        return Ok(new SearchResult(summaries, result.Page, result.Total, result.NextPage, 0, catalogue), catalogue.Notice, result.Heroes);
+        var summaries = result.Heroes.Select(h => new HeroSummary(h.Id, h.Name, h.FullName, h.Publisher, h.Alignment, Iso(h.FetchedAtMs), stat is null ? null : h.Stats[stat])).ToList();
+        return Ok(new SearchResult(summaries, result.Page, result.Total, result.NextPage, result.ExcludedUnknown, catalogue), catalogue.Notice, result.Heroes.Select(h => h.Label));
     }, ct);
 
     [McpServerTool(Name = "get_hero", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(GetHeroResult))]
@@ -58,7 +67,7 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
         var dtos = new List<HeroDto>();
         foreach (var h in ordered) dtos.Add(ToDto(h, await heroes.SameFullNameAsync(h, ct), now));
         var catalogue = Catalogue(lookup.Status);
-        return Ok(new GetHeroResult(dtos, lookup.NotFound, StatusText.Iso(now)!, catalogue), catalogue.Notice, ordered);
+        return Ok(new GetHeroResult(dtos, lookup.NotFound, StatusText.Iso(now)!, catalogue), catalogue.Notice, ordered.Select(h => h.Label));
     }, ct);
 
     HeroDto ToDto(Hero h, IReadOnlyList<Hero> same, DateTimeOffset now)
@@ -81,10 +90,11 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
 
     static string Iso(long ms) => StatusText.Iso(DateTimeOffset.FromUnixTimeMilliseconds(ms))!;
 
-    static CallToolResult Ok<T>(T result, string notice, IEnumerable<Hero> listed) => new()
+    /// <summary>The text is the notice, then one line per hero (each built from <see cref="Hero.Label"/>, so one line).</summary>
+    static CallToolResult Ok<T>(T result, string notice, IEnumerable<string> lines) => new()
     {
         StructuredContent = JsonSerializer.SerializeToElement(result, Json),
-        Content = [new TextContentBlock { Text = string.Join("\n", listed.Select(h => h.Label).Prepend(notice)) }],
+        Content = [new TextContentBlock { Text = string.Join("\n", lines.Prepend(notice)) }],
     };
 
     static CallToolResult Error(string code, string message) => new()

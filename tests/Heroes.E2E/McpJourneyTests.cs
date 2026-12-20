@@ -43,6 +43,44 @@ public class McpJourneyTests
     }
 
     [Fact]
+    public async Task E2E_CUJ6_Agent_StatQuery_ExcludesUnknowns()
+    {
+        await using var host = new McpHost();
+        await Seeder.SeedAsync(host.DatabasePath, DateTimeOffset.UtcNow);
+        await host.StartAsync();
+
+        var result = await host.CallAsync("search_heroes", new() { ["stat"] = "intelligence", ["min"] = 91 });
+
+        Assert.NotEqual(true, result.IsError);
+        var structured = McpHost.Structured(result);
+        var values = structured.GetProperty("heroes").EnumerateArray().Select(h => h.GetProperty("stat_value").GetInt32()).ToList();
+        Assert.NotEmpty(values);
+        Assert.All(values, v => Assert.True(v >= 91, $"{v} is under 91"));
+        Assert.Equal(values.OrderByDescending(v => v), values);
+        Assert.True(structured.GetProperty("excluded_unknown").GetInt32() > 0);
+    }
+
+    [Fact]
+    public async Task E2E_CUJ7_Agent_Squad_OneFullNameEach()
+    {
+        await using var host = new McpHost();
+        await Seeder.SeedAsync(host.DatabasePath, DateTimeOffset.UtcNow);
+        await host.StartAsync();
+
+        var result = await host.CallAsync("build_squad", new() { ["size"] = 4, ["stats"] = new[] { "speed", "intelligence" } });
+
+        Assert.NotEqual(true, result.IsError);
+        var structured = McpHost.Structured(result);
+        var squad = structured.GetProperty("squad").EnumerateArray().ToList();
+        Assert.Equal(4, squad.Count);
+        Assert.All(squad, m => Assert.False(string.IsNullOrWhiteSpace(m.GetProperty("reason").GetString())));
+        var keys = squad.Select(m => Seeder.Scalar(host.DatabasePath, $"SELECT full_name_key FROM heroes WHERE id = {m.GetProperty("id").GetInt32()};"))
+            .OfType<string>().ToList();   // a NULL key comes back as DBNull and is left out
+        Assert.Equal(keys.Count, keys.Distinct().Count());
+        Assert.True(structured.GetProperty("pool").GetProperty("eligible").GetInt32() > 0);
+    }
+
+    [Fact]
     public async Task E2E_CUJ8_McpAlone_EmptyDb_SaysCatalogueLoading()
     {
         await using var host = new McpHost();

@@ -4,7 +4,10 @@ using Heroes.Core.Storage;
 
 namespace Heroes.Core.Services;
 
-public sealed record HeroPage(IReadOnlyList<Hero> Heroes, int Total, int Page, CatalogueStatus Status)
+/// <summary>A stat filter for search (X-STAT): <paramref name="Stat"/> is one of <see cref="Powerstats.Names"/>.</summary>
+public sealed record StatQuery(string Stat, int? Min = null, bool SortByStat = true);
+
+public sealed record HeroPage(IReadOnlyList<Hero> Heroes, int Total, int Page, CatalogueStatus Status, int ExcludedUnknown = 0)
 {
     public int? NextPage => (long)Page * HeroService.PageSize < Total ? Page + 1 : null;
 }
@@ -20,13 +23,36 @@ public sealed class HeroService(IHeroRepository repository)
     /// <summary>Name contains the query, both normalised; ordered by name then id; 20 to a page. An empty query lists everyone.</summary>
     public async Task<HeroPage> SearchAsync(string? query, int page, CancellationToken ct = default)
     {
+        var (q, offset) = Window(query, ref page);
+        var (heroes, total) = await repository.SearchAsync(q, offset, PageSize, ct);
+        return new HeroPage(heroes, total, page, await repository.GetStatusAsync(ct));
+    }
+
+    /// <summary>
+    /// The same search with a stat: only heroes whose stat is known and at least <see cref="StatQuery.Min"/>, sorted by
+    /// the stat descending (then name, then id) unless <see cref="StatQuery.SortByStat"/> is false. The query's matches
+    /// whose stat is unknown are counted in <see cref="HeroPage.ExcludedUnknown"/>.
+    /// </summary>
+    public async Task<HeroPage> SearchByStatAsync(string? query, int page, StatQuery stat, CancellationToken ct = default)
+    {
+        var (q, offset) = Window(query, ref page);
+        var (heroes, total, excluded) = await repository.SearchByStatAsync(q, stat.Stat, stat.Min, stat.SortByStat, offset, PageSize, ct);
+        return new HeroPage(heroes, total, page, await repository.GetStatusAsync(ct), excluded);
+    }
+
+    public Task<CatalogueStatus> StatusAsync(CancellationToken ct = default) => repository.GetStatusAsync(ct);
+
+    /// <summary>The normalised query (capped at 50 characters) and the page's offset; a page below 1 becomes 1.</summary>
+    static (string Query, int Offset) Window(string? query, ref int page)
+    {
         page = Math.Max(1, page);
         var capped = (query ?? "").Length > MaxQueryLength ? query![..MaxQueryLength] : query ?? "";
         // In long, so a huge page number gives an empty page instead of wrapping round to page 1.
-        var offset = (int)Math.Min((long)(page - 1) * PageSize, int.MaxValue);
-        var (heroes, total) = await repository.SearchAsync(HeroMapper.NormaliseName(capped), offset, PageSize, ct);
-        return new HeroPage(heroes, total, page, await repository.GetStatusAsync(ct));
+        return (HeroMapper.NormaliseName(capped), (int)Math.Min((long)(page - 1) * PageSize, int.MaxValue));
     }
+
+    /// <summary>Every stored hero: the squad's pool.</summary>
+    public Task<IReadOnlyList<Hero>> AllAsync(CancellationToken ct = default) => repository.GetAllAsync(ct);
 
     public async Task<HeroLookup> GetAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
     {

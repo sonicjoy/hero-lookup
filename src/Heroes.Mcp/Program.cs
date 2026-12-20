@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Heroes.Core;
+using Heroes.Core.Model;
 using Heroes.Core.Services;
 using Heroes.Core.Storage;
 using Heroes.Mcp;
@@ -50,6 +51,21 @@ foreach (var tool in host.Services.GetServices<McpServerTool>().Where(t => t.Pro
     var ids = input["properties"]!["ids"]!.AsObject();
     ids["minItems"] = 1;
     ids["maxItems"] = HeroTools.MaxIds;
+    tool.ProtocolTool.InputSchema = JsonSerializer.SerializeToElement(input);
+}
+
+// The same for build_squad: size and stats are required, with their bounds and names.
+foreach (var tool in host.Services.GetServices<McpServerTool>().Where(t => t.ProtocolTool.Name == "build_squad"))
+{
+    var input = JsonNode.Parse(tool.ProtocolTool.InputSchema.GetRawText())!.AsObject();
+    input["required"] = new JsonArray("size", "stats");
+    var properties = input["properties"]!.AsObject();
+    properties["size"]!["minimum"] = 1;
+    properties["size"]!["maximum"] = SquadBuilder.MaxSize;
+    properties["stats"]!["minItems"] = 1;
+    properties["stats"]!["maxItems"] = Powerstats.Names.Length;
+    properties["stats"]!["uniqueItems"] = true;
+    properties["stats"]!["items"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray([.. Powerstats.Names.Select(n => (JsonNode)n)]) };
     tool.ProtocolTool.InputSchema = JsonSerializer.SerializeToElement(input);
 }
 
