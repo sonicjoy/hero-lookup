@@ -1,9 +1,4 @@
-using System.Globalization;
-using System.Text.Json;
 using Heroes.Core.Api;
-using Heroes.Core.Mapping;
-using Heroes.Core.Model;
-using Heroes.Core.Storage;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -50,48 +45,11 @@ public sealed class WebHost : WebApplicationFactory<WebMarker>
         builder.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(Clock));
     }
 
-    SqliteConnectionFactory Connections()
-    {
-        var connections = new SqliteConnectionFactory(DatabasePath);
-        SchemaInitializer.Initialize(connections);
-        return connections;
-    }
+    /// <summary>The seed (design: E2E harness), dated at the fake clock; the stale seed 8 days back. Call before the host starts.</summary>
+    public Task SeedAsync(bool stale = false) => Seeder.SeedAsync(DatabasePath, Clock.GetUtcNow() - (stale ? TimeSpan.FromDays(8) : TimeSpan.Zero));
 
-    /// <summary>
-    /// The seed: every recorded hero, invalid rows for every other id up to 732 (none today), and a complete
-    /// catalogue. The stale seed dates the heroes and the sweep 8 days back. Call before the host starts.
-    /// </summary>
-    public async Task SeedAsync(bool stale = false)
-    {
-        var connections = Connections();
-        var at = Clock.GetUtcNow() - (stale ? TimeSpan.FromDays(8) : TimeSpan.Zero);
-        var heroes = RecordedFixtures.HeroesById().Values.Select(json =>
-        {
-            using var doc = JsonDocument.Parse(json);
-            return HeroMapper.Map(doc.RootElement, at.ToUnixTimeMilliseconds())!;
-        }).ToList();
-        await new SqliteHeroRepository(connections, new SweepStore(connections), Heroes.Core.Model.Kv.DefaultMaxKnownId).UpsertAsync(heroes);
-        var ms = at.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
-        foreach (var id in Enumerable.Range(1, Heroes.Core.Model.Kv.DefaultMaxKnownId).Except(heroes.Select(h => h.Id)))
-            Exec($"INSERT INTO absent_ids(id, kind, checked_at) VALUES ({id}, 'invalid', {ms});");
-        new SweepStore(connections).Set((Heroes.Core.Model.Kv.CatalogueComplete, "1"), (Heroes.Core.Model.Kv.MaxKnownId, "732"), (Heroes.Core.Model.Kv.SweepCompletedAt, ms), (Heroes.Core.Model.Kv.Updates, UpdateState.Ok));
-    }
-
-    public void Exec(string sql)
-    {
-        using var c = Connections().Open();
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.ExecuteNonQuery();
-    }
-
-    public object? Scalar(string sql)
-    {
-        using var c = new SqliteConnectionFactory(DatabasePath).Open();
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = sql;
-        return cmd.ExecuteScalar();
-    }
+    public void Exec(string sql) => Seeder.Exec(DatabasePath, sql);
+    public object? Scalar(string sql) => Seeder.Scalar(DatabasePath, sql);
 
     public string? Kv(string key) => Scalar($"SELECT value FROM kv WHERE key = '{key}';") as string;
     public long ApiCalls() => (long)Scalar("SELECT COUNT(*) FROM api_calls;")!;

@@ -12,6 +12,11 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="ModelContextProtocol.Core" />
     <ProjectReference Include="..\..\src\Heroes.Web\Heroes.Web.csproj" />
+    <!-- Built first, run as its own process; not referenced as an assembly (two Program classes). -->
+    <ProjectReference Include="..\..\src\Heroes.Mcp\Heroes.Mcp.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="HeroesMcpDll" Value="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\src\Heroes.Mcp\bin\$(Configuration)\$(TargetFramework)\Heroes.Mcp.dll'))" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
