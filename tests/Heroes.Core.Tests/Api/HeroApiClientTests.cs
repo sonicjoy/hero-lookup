@@ -215,6 +215,24 @@ public class HeroApiClientTests
     }
 
     [Fact]
+    public async Task R1_5_ARedirect_LogsItsTarget_WithTheTokenRemoved()
+    {
+        // Live run 2026-12-20 got 302s; the target says why. It may echo the token, plain or escaped, so that is replaced.
+        var redirect = Gen.Select(Gen.OneOf(301, 302, 303, 307, 308), Gen.OneOf("superheroapi.com", "www.superheroapi.com", "other.example"),
+            Gen.OneOf("/api/{0}/search/a", "/api/{1}/search/a?x={0}", "/login", "/"));
+        await redirect.SampleAsync(async (code, host, path) =>
+        {
+            var location = "https://" + host + string.Format(path, Sentinel, Uri.EscapeDataString(Sentinel));
+            var live = new Recorder((HttpStatusCode)code, "", location: location);
+            using var rig = new Rig(new SuperheroApiOptions { Mode = "Live", Token = Sentinel }, live);
+            Assert.Equal("http_other", Assert.IsType<ApiResult.Failed>(await rig.Call(api => api.SearchAsync("a"))).Kind);
+            var expected = "https://" + host + string.Format(path, "REDACTED", "REDACTED");
+            Assert.Contains($"http_other ({code} → {expected})", rig.Logs.All);
+            Assert.DoesNotContain(Sentinel, rig.Logs.All);
+        }, iter: 40, seed: "0Rd1rLc4t0n2");
+    }
+
+    [Fact]
     public async Task R1_6_TokenGoesInThePath_AndIsRemovedAfterTheCall()
     {
         var live = new Recorder(HttpStatusCode.OK, """{"response":"success","results":[]}""");
@@ -234,7 +252,7 @@ public class HeroApiClientTests
         Assert.DoesNotContain(Sentinel, rig.Logs.All);
     }
 
-    sealed class Recorder(HttpStatusCode status, string body, Exception? throwWith = null) : HttpMessageHandler
+    sealed class Recorder(HttpStatusCode status, string body, Exception? throwWith = null, string? location = null) : HttpMessageHandler
     {
         public List<string> Uris { get; } = [];
         public HttpRequestMessage? Last { get; private set; }
@@ -244,7 +262,9 @@ public class HeroApiClientTests
             Last = request;
             Uris.Add(request.RequestUri!.ToString());
             if (throwWith is not null) throw throwWith;
-            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(body), RequestMessage = request });
+            var response = new HttpResponseMessage(status) { Content = new StringContent(body), RequestMessage = request };
+            if (location is not null) response.Headers.Location = new Uri(location);
+            return Task.FromResult(response);
         }
     }
 }

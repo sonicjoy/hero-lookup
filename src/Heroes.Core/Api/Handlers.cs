@@ -58,7 +58,11 @@ public sealed class TokenHandler(string token) : DelegatingHandler
         request.RequestUri = new Uri(HeroApiHttp.BaseAddress, Uri.EscapeDataString(token) + "/" + relative);
         try
         {
-            return await base.SendAsync(request, ct);
+            var response = await base.SendAsync(request, ct);
+            // A redirect target may echo the token; replace it here, the only place that knows it, so the client can log it.
+            if (response.Headers.Location is { } location && token.Length > 0)
+                response.Headers.Location = new Uri(location.OriginalString.Replace(token, "REDACTED").Replace(Uri.EscapeDataString(token), "REDACTED"), UriKind.RelativeOrAbsolute);
+            return response;
         }
         finally
         {
