@@ -73,13 +73,13 @@ public class HeroApiClientTests
     // Property: every Fault value except none maps to the result in Reference, the client never throws,
     // and (S2) the sentinel token appears in no log line, exception or result.
     [Fact]
-    public void R1_5_R1_6_EveryFault_MapsToItsResult_AndTheTokenAppearsNowhere()
+    public async Task R1_5_R1_6_EveryFault_MapsToItsResult_AndTheTokenAppearsNowhere()
     {
         var faults = SuperheroApiOptions.Faults.Where(f => f != "none").ToArray();
         var call = Gen.OneOf(
             Gen.OneOf(RecordedFixtures.Letters).Select(l => (Search: true, Letter: l, Id: 0)),
             Gen.Int[0, 800].Select(id => (Search: false, Letter: "", Id: id)));
-        Gen.Select(Gen.OneOf(faults), call).Sample(async (fault, c) =>
+        await Gen.Select(Gen.OneOf(faults), call).SampleAsync(async (fault, c) =>
         {
             using var rig = Rig.Fixtures(fault);
             var result = await rig.Call(api => c.Search ? api.SearchAsync(c.Letter) : api.GetAsync(c.Id));
