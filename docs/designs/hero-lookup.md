@@ -374,7 +374,7 @@ A step with no invariant to state says so, and why. Test names start with the go
     *   **Tier:** standard.
     *   **Properties:**
         *   against a fake API, every valid id ends in `heroes` and every other id in `absent_ids`;
-        *   against a fake API where some ids and some letters always fail, every cycle reaches Finish, and no id, probe or letter is called twice in a cycle;
+        *   against a fake API where some ids and some letters always fail, every cycle reaches Finish, no id or probe is called twice in a cycle, and a failing letter is called at most 7 times (it is retried until the pause reaches its 30-minute cap, as the sweep rules say);
         *   against a fake API that changes between cycles (adds heroes at unused ids in range, or up to 5 apart above `max_known_id`; renames heroes, including to names with none of the 8 letters; removes heroes), after the next cycle `heroes` matches the fake API exactly, whatever the names;
         *   with no change in the fake API, a cycle costs 8 letter calls plus 5 probes, and the probes write no row;
         *   a complete, fresh catalogue makes zero calls;

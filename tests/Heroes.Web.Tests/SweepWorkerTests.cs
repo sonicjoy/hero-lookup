@@ -1,0 +1,26 @@
+using Heroes.Core.Services;
+using Heroes.Web;
+
+namespace Heroes.Web.Tests;
+
+public class SweepWorkerTests
+{
+    static readonly DateTimeOffset Now = new(2026, 12, 21, 9, 0, 0, TimeSpan.Zero);
+    static readonly TimeSpan Ttl = TimeSpan.FromDays(7);
+
+    [Fact]
+    public void R1_2_Called_WaitsTenSeconds() =>
+        Assert.Equal(TimeSpan.FromSeconds(10), SweepWorker.DelayFor(new SweepStep.Called(), null, Now, Ttl));
+
+    [Fact]
+    public void R1_2_Waiting_WaitsUntilThen() =>
+        Assert.Equal(TimeSpan.FromMinutes(4), SweepWorker.DelayFor(new SweepStep.Waiting(Now.AddMinutes(4)), null, Now, Ttl));
+
+    [Fact]
+    public void R1_1_Done_WaitsUntilTheCatalogueIsStale() =>
+        Assert.Equal(TimeSpan.FromDays(5), SweepWorker.DelayFor(new SweepStep.Done(), Now.AddDays(-2).ToUnixTimeMilliseconds(), Now, Ttl));
+
+    [Fact]
+    public void R1_2_ADelayInThePast_IsZero() =>
+        Assert.Equal(TimeSpan.Zero, SweepWorker.DelayFor(new SweepStep.Waiting(Now.AddMinutes(-1)), null, Now, Ttl));
+}

@@ -1,0 +1,51 @@
+using Heroes.Core.Services;
+using Heroes.Core.Storage;
+
+namespace Heroes.Web;
+
+/// <summary>Runs the sweep: once at start, then after each step's delay. Exits when the sweep stops.</summary>
+public sealed class SweepWorker(CatalogueSweep sweep, SweepStore store, SweepOptions options, TimeProvider time, ILogger<SweepWorker> logger) : BackgroundService
+{
+    public static readonly TimeSpan CallSpacing = TimeSpan.FromSeconds(10);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            TimeSpan delay;
+            try
+            {
+                var now = time.GetUtcNow();
+                var step = await sweep.RunOnceAsync(now, stoppingToken);
+                if (step is SweepStep.Stopped)
+                {
+                    logger.LogWarning("Sweep stopped; restart Heroes.Web after fixing the token to resume");
+                    return;
+                }
+                delay = DelayFor(step, store.Read(options.InitialMaxKnownId).SweepCompletedAtMs, now, options.Ttl);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception e)
+            {
+                logger.LogError("Sweep iteration failed: {ErrorType}", e.GetType().Name);
+                delay = TimeSpan.FromMinutes(1);
+            }
+            await Task.Delay(delay, time, stoppingToken).ContinueWith(_ => { }, TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>Called → 10 s; Waiting → until then; Done → until sweep_completed_at + Ttl.</summary>
+    public static TimeSpan DelayFor(SweepStep step, long? sweepCompletedAtMs, DateTimeOffset now, TimeSpan ttl)
+    {
+        var delay = step switch
+        {
+            SweepStep.Waiting w => w.Until - now,
+            SweepStep.Done when sweepCompletedAtMs is { } done => DateTimeOffset.FromUnixTimeMilliseconds(done) + ttl - now,
+            _ => CallSpacing,
+        };
+        return delay < TimeSpan.Zero ? TimeSpan.Zero : delay;
+    }
+}
