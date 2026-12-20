@@ -17,7 +17,7 @@ public interface IHeroRepository
     /// </summary>
     Task<(IReadOnlyList<Hero> Heroes, int Total, int ExcludedUnknown)> SearchByStatAsync(string normalisedQuery, string stat, int? min, bool sortByStat, int offset, int limit, CancellationToken ct = default);
 
-    /// <summary>Every stored hero, by id.</summary>
+    /// <summary>Every stored hero, by id, with <see cref="Hero.RawJson"/> empty: for reading the mapped fields only, never for writing back.</summary>
     Task<IReadOnlyList<Hero>> GetAllAsync(CancellationToken ct = default);
 
     Task<IReadOnlyList<Hero>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default);

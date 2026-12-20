@@ -90,10 +90,10 @@ dotnet run --project src/Heroes.Web -- --reset-cache
 
 **`/health`** returns the catalogue block, the database path, the budget use (with when each window frees up), and the last success and failure.
 
-**Before a push, run the secrets scan.** It reads the token from user secrets without printing it, passes it to `git grep` on stdin (not on the command line), and searches every commit the push would send plus the working tree. It prints only a count of matches per file. "exit 1" from both means there are none:
+**Before a push, run the secrets scan.** It reads the token from user secrets without printing it, passes it to `git grep` on stdin (not on the command line), and searches every commit not yet on a remote plus the working tree. It prints only a count of matches per file, and says how many commits it scanned. "exit 1" means no match:
 
 ```powershell
-$token = (dotnet user-secrets list --project src/Heroes.Web | Select-String '^SuperheroApi:Token = (.+)$').Matches.Groups[1].Value; if ($token) { $token | git grep -c -F -f - $(git rev-list main..HEAD); "commits: exit $LASTEXITCODE"; $token | git grep -c -F -f - --untracked; "working tree: exit $LASTEXITCODE" } else { "SKIPPED: no token in user secrets, nothing was scanned" }; Remove-Variable token
+$token = (dotnet user-secrets list --project src/Heroes.Web | Select-String '^SuperheroApi:Token = (.+)$').Matches.Groups[1].Value; if (-not $token) { "SKIPPED: no token in user secrets, nothing was scanned" } else { $revs = @(git rev-list HEAD --not --remotes); "commits to scan: $($revs.Count)"; if ($revs.Count) { $token | git grep -c -F -f - $revs; "commits: exit $LASTEXITCODE" } else { "commits: SKIPPED, none unpushed" }; $token | git grep -c -F -f - --untracked; "working tree: exit $LASTEXITCODE" }; Remove-Variable token
 ```
 
 ## How the time was spent

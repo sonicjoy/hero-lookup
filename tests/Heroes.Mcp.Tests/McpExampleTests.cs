@@ -262,6 +262,7 @@ public class McpServerSmokeTests
             Assert.Equal((1, 10), (squad.GetProperty("properties").GetProperty("size").GetProperty("minimum").GetInt32(), squad.GetProperty("properties").GetProperty("size").GetProperty("maximum").GetInt32()));
             Assert.Equal(Heroes.Core.Model.Powerstats.Names, squad.GetProperty("properties").GetProperty("stats").GetProperty("items").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
             Assert.Equal("integer", squad.GetProperty("properties").GetProperty("size").GetProperty("type").GetString());
+            Assert.Equal([.. Heroes.Core.Model.Alignments.All, null], squad.GetProperty("properties").GetProperty("alignment").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
             Assert.Equal("array", squad.GetProperty("properties").GetProperty("stats").GetProperty("type").GetString());
             Assert.Equal("array", ids.GetProperty("properties").GetProperty("ids").GetProperty("type").GetString());
             var search = tools["search_heroes"].ProtocolTool.InputSchema.GetProperty("properties");

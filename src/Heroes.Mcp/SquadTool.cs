@@ -13,13 +13,13 @@ public sealed partial class HeroTools
         " Heroes with any chosen stat unknown are left out and counted, and only one record per full name is picked (the others are listed). Each member comes with a one-line reason." + Notes)]
     public Task<CallToolResult> BuildSquad(
         [Description("Squad size, 1 to 10.")] int? size = null,
-        [Description("1 to 6 distinct stat names, most important first: intelligence, strength, speed, durability, power, combat.")] string[]? stats = null,
-        [Description("good, bad or neutral. Leave out for any alignment.")] string? alignment = null,
+        [Description("1 to 6 distinct stat names (intelligence, strength, speed, durability, power, combat), most important first.")] string[]? stats = null,
+        [Description("One of the alignments (good, bad, neutral). Leave out for any alignment.")] string? alignment = null,
         CancellationToken ct = default) => Run(async () =>
     {
         if (size is null or < 1 or > SquadBuilder.MaxSize) return Error(ToolErrorCode.InvalidArgument, $"size must be 1 to {SquadBuilder.MaxSize}.");
         if (stats is null || stats.Length < 1 || stats.Distinct().Count() != stats.Length || !stats.All(Powerstats.Names.Contains))
-            return Error(ToolErrorCode.InvalidArgument, $"stats must hold 1 to 6 distinct names from {string.Join(", ", Powerstats.Names)}.");
+            return Error(ToolErrorCode.InvalidArgument, $"stats must hold 1 to {Powerstats.Names.Length} distinct names from {string.Join(", ", Powerstats.Names)}.");
         if (alignment is not null && !Alignments.All.Contains(alignment)) return Error(ToolErrorCode.InvalidArgument, $"alignment must be one of {string.Join(", ", Alignments.All)}.");
         var status = await heroes.StatusAsync(ct);
         if (status.HeroesCached == 0) return CatalogueLoading();
