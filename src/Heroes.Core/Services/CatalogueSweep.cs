@@ -82,24 +82,24 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
                 return new SweepStep.Stopped();
 
             case ApiResult.Failed failed:
-            {
-                var pause = state.PauseMs <= 0 ? MinPauseMs : Math.Min(state.PauseMs * 2, MaxPauseMs);
-                var until = nowMs + pause;
-                var writes = new List<(string, string?)>
+                {
+                    var pause = state.PauseMs <= 0 ? MinPauseMs : Math.Min(state.PauseMs * 2, MaxPauseMs);
+                    var until = nowMs + pause;
+                    var writes = new List<(string, string?)>
                 {
                     (Kv.Updates, "paused"), (Kv.PausedUntil, Str(until)), (Kv.PauseMs, Str(pause)), (Kv.LastFailureKind, failed.Kind),
                 };
-                switch (phase)
-                {
-                    // One call per letter a cycle: gap-fill fetches whatever this letter would have returned.
-                    case Phase.Letter: writes.Add((Kv.LettersDone, Join(state.LettersDone, letter!))); break;
-                    case Phase.GapFill: store.MarkAbsent(id, "failed", nowMs); break;
-                    case Phase.Probe: writes.Add((Kv.ProbesDone, Str(state.ProbesDone + 1))); break;
+                    switch (phase)
+                    {
+                        // One call per letter a cycle: gap-fill fetches whatever this letter would have returned.
+                        case Phase.Letter: writes.Add((Kv.LettersDone, Join(state.LettersDone, letter!))); break;
+                        case Phase.GapFill: store.MarkAbsent(id, "failed", nowMs); break;
+                        case Phase.Probe: writes.Add((Kv.ProbesDone, Str(state.ProbesDone + 1))); break;
+                    }
+                    store.Set([.. writes]);
+                    logger.LogWarning("Sweep {Phase} {Target} failed ({Kind}); paused for {PauseMinutes} min", phase, letter ?? Str(id), failed.Kind, pause / 60_000);
+                    return new SweepStep.Waiting(DateTimeOffset.FromUnixTimeMilliseconds(until));
                 }
-                store.Set([.. writes]);
-                logger.LogWarning("Sweep {Phase} {Target} failed ({Kind}); paused for {PauseMinutes} min", phase, letter ?? Str(id), failed.Kind, pause / 60_000);
-                return new SweepStep.Waiting(DateTimeOffset.FromUnixTimeMilliseconds(until));
-            }
         }
 
         var success = new List<(string, string?)> { (Kv.PauseMs, "0"), (Kv.LastSuccessAt, Str(nowMs)), (Kv.PausedUntil, null) };
