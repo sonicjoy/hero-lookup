@@ -1,0 +1,127 @@
+using System.Globalization;
+using Heroes.Core.Model;
+using Microsoft.Data.Sqlite;
+
+namespace Heroes.Core.Storage;
+
+public sealed class SqliteHeroRepository(SqliteConnectionFactory connections) : IHeroRepository
+{
+    const string Columns = """
+        id, name, name_norm, full_name, full_name_key, publisher, alignment, gender, race, height_cm, weight_kg,
+        eye_colour, hair_colour, intelligence, strength, speed, durability, power, combat, raw_json, fetched_at
+        """;
+
+    const string Upsert = $"""
+        INSERT INTO heroes({Columns}) VALUES ($id, $name, $name_norm, $full_name, $full_name_key, $publisher, $alignment,
+          $gender, $race, $height_cm, $weight_kg, $eye_colour, $hair_colour, $intelligence, $strength, $speed,
+          $durability, $power, $combat, $raw_json, $fetched_at)
+        ON CONFLICT(id) DO UPDATE SET name = excluded.name, name_norm = excluded.name_norm, full_name = excluded.full_name,
+          full_name_key = excluded.full_name_key, publisher = excluded.publisher, alignment = excluded.alignment,
+          gender = excluded.gender, race = excluded.race, height_cm = excluded.height_cm, weight_kg = excluded.weight_kg,
+          eye_colour = excluded.eye_colour, hair_colour = excluded.hair_colour, intelligence = excluded.intelligence,
+          strength = excluded.strength, speed = excluded.speed, durability = excluded.durability, power = excluded.power,
+          combat = excluded.combat, raw_json = excluded.raw_json, fetched_at = excluded.fetched_at;
+        DELETE FROM absent_ids WHERE id = $id;
+        """;
+
+    public Task UpsertAsync(IReadOnlyCollection<Hero> heroes, CancellationToken ct = default)
+    {
+        using var connection = connections.Open();
+        using var tx = connection.BeginTransaction();
+        using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = Upsert;
+        foreach (var name in new[] { "id", "name", "name_norm", "full_name", "full_name_key", "publisher", "alignment", "gender", "race",
+                     "height_cm", "weight_kg", "eye_colour", "hair_colour", "intelligence", "strength", "speed", "durability", "power", "combat", "raw_json", "fetched_at" })
+            cmd.Parameters.Add(new SqliteParameter("$" + name, null));
+        foreach (var h in heroes)
+        {
+            object?[] values = [h.Id, h.Name, h.NameNorm, h.FullName, h.FullNameKey, h.Publisher, h.Alignment, h.Gender, h.Race,
+                h.HeightCm, h.WeightKg, h.EyeColour, h.HairColour, h.Stats.Intelligence, h.Stats.Strength, h.Stats.Speed,
+                h.Stats.Durability, h.Stats.Power, h.Stats.Combat, h.RawJson, h.FetchedAtMs];
+            for (var i = 0; i < values.Length; i++) cmd.Parameters[i].Value = values[i] ?? DBNull.Value;
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+        return Task.CompletedTask;
+    }
+
+    public Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchAsync(string normalisedQuery, int offset, int limit, CancellationToken ct = default)
+    {
+        using var connection = connections.Open();
+        using var count = connection.CreateCommand();
+        count.CommandText = "SELECT COUNT(*) FROM heroes WHERE instr(name_norm, $q) > 0;";
+        count.Parameters.AddWithValue("$q", normalisedQuery);
+        var total = Convert.ToInt32(count.ExecuteScalar(), CultureInfo.InvariantCulture);
+
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE instr(name_norm, $q) > 0 ORDER BY name COLLATE NOCASE, name, id LIMIT $limit OFFSET $offset;";
+        cmd.Parameters.AddWithValue("$q", normalisedQuery);
+        cmd.Parameters.AddWithValue("$limit", limit);
+        cmd.Parameters.AddWithValue("$offset", offset);
+        return Task.FromResult<(IReadOnlyList<Hero>, int)>((Read(cmd), total));
+    }
+
+    public Task<IReadOnlyList<Hero>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
+    {
+        if (ids.Count == 0) return Task.FromResult<IReadOnlyList<Hero>>([]);
+        using var connection = connections.Open();
+        using var cmd = connection.CreateCommand();
+        var names = ids.Select((id, i) => { cmd.Parameters.AddWithValue($"$p{i}", id); return $"$p{i}"; });
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE id IN ({string.Join(",", names)});";
+        var byId = Read(cmd).ToDictionary(h => h.Id);
+        return Task.FromResult<IReadOnlyList<Hero>>([.. ids.Distinct().Where(byId.ContainsKey).Select(id => byId[id])]);
+    }
+
+    public Task<IReadOnlyList<Hero>> GetByFullNameKeyAsync(string fullNameKey, CancellationToken ct = default)
+    {
+        using var connection = connections.Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE full_name_key = $key ORDER BY id;";
+        cmd.Parameters.AddWithValue("$key", fullNameKey);
+        return Task.FromResult(Read(cmd));
+    }
+
+    public Task<CatalogueStatus> GetStatusAsync(CancellationToken ct = default)
+    {
+        using var connection = connections.Open();
+        var kv = new Dictionary<string, string>();
+        using (var cmd = connection.CreateCommand())
+        {
+            cmd.CommandText = "SELECT key, value FROM kv;";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) kv[r.GetString(0)] = r.GetString(1);
+        }
+        int Count(string sql)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = sql;
+            return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+        DateTimeOffset? Time(string key) => kv.TryGetValue(key, out var v) && long.TryParse(v, CultureInfo.InvariantCulture, out var ms) ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+
+        return Task.FromResult(new CatalogueStatus(
+            Updates: kv.GetValueOrDefault(Kv.Updates, "ok"),
+            PausedUntil: Time(Kv.PausedUntil),
+            HeroesCached: Count("SELECT COUNT(*) FROM heroes;"),
+            IdsChecked: Count("SELECT COUNT(*) FROM (SELECT id FROM heroes UNION SELECT id FROM absent_ids);"),
+            MaxKnownId: kv.TryGetValue(Kv.MaxKnownId, out var max) && int.TryParse(max, CultureInfo.InvariantCulture, out var m) ? m : Kv.DefaultMaxKnownId,
+            Complete: kv.GetValueOrDefault(Kv.CatalogueComplete) == "1",
+            FailedIds: Count("SELECT COUNT(*) FROM absent_ids WHERE kind = 'failed';"),
+            SweepCompletedAt: Time(Kv.SweepCompletedAt),
+            LastSuccessAt: Time(Kv.LastSuccessAt),
+            LastFailureKind: kv.GetValueOrDefault(Kv.LastFailureKind)));
+    }
+
+    static IReadOnlyList<Hero> Read(SqliteCommand cmd)
+    {
+        using var r = cmd.ExecuteReader();
+        var list = new List<Hero>();
+        string? S(int i) => r.IsDBNull(i) ? null : r.GetString(i);
+        int? I(int i) => r.IsDBNull(i) ? null : r.GetInt32(i);
+        while (r.Read())
+            list.Add(new Hero(r.GetInt32(0), r.GetString(1), r.GetString(2), S(3), S(4), S(5), S(6), S(7), S(8), I(9), I(10), S(11), S(12),
+                new Powerstats(I(13), I(14), I(15), I(16), I(17), I(18)), r.GetString(19), r.GetInt64(20)));
+        return list;
+    }
+}
