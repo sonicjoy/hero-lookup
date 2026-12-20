@@ -350,7 +350,7 @@ A step with no invariant to state says so, and why. Test names start with the go
     *   **Build:**
         *   `IHeroApiClient.SearchAsync(letter)` and `GetAsync(id)`, which return `Found(heroes)`, `NotFound`, `Invalid`, `Denied`, `Refused(window, retryAfter)` or `Failed(kind)`;
         *   the client reserves budget, calls the API, completes the reservation, and logs;
-        *   `BaseAddress = https://superheroapi.com/api/`;
+        *   `BaseAddress = https://www.superheroapi.com/api.php/` (the old `https://superheroapi.com/api/` now answers 302 to it; changed 2026-12-20, see decisions.md);
         *   the handler chain: Timeout (10 s, on `TimeProvider`) → Token → Fault/Fixture in Fixtures mode, or the real handler in Live mode;
         *   the Fixture handler: it checks that the token segment equals the sentinel and strips it before routing. A wrong token gets the `bad_token` body;
         *   the fault table and fixture routing in Reference.

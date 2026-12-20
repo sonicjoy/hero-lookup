@@ -238,7 +238,7 @@ public class HeroApiClientTests
         var live = new Recorder(HttpStatusCode.OK, """{"response":"success","results":[]}""");
         using var rig = new Rig(new SuperheroApiOptions { Mode = "Live", Token = Sentinel }, live);
         await rig.Call(api => api.SearchAsync("-"));
-        Assert.Equal($"https://superheroapi.com/api/{Sentinel}/search/-", Assert.Single(live.Uris));
+        Assert.Equal($"https://www.superheroapi.com/api.php/{Sentinel}/search/-", Assert.Single(live.Uris));
         Assert.DoesNotContain(Sentinel, live.Last!.RequestUri!.ToString());
     }
 

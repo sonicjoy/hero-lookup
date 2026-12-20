@@ -6,7 +6,9 @@ namespace Heroes.Core.Api;
 /// <summary>Builds the handler chain: Timeout → Token → Fault/Fixture (Fixtures mode) or the real handler (Live mode).</summary>
 public static class HeroApiHttp
 {
-    public static readonly Uri BaseAddress = new("https://superheroapi.com/api/");
+    /// <summary>The path segment before the token. The API moved here from <c>superheroapi.com/api/</c>, which now redirects (2026-12-20).</summary>
+    public const string ApiSegment = "api.php";
+    public static readonly Uri BaseAddress = new("https://www.superheroapi.com/" + ApiSegment + "/");
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
     public const string UserAgent = "hero-lookup/1.0";
 
@@ -48,7 +50,7 @@ public sealed class TimeoutHandler(TimeProvider time) : DelegatingHandler
     }
 }
 
-/// <summary>The only code that sees the token: inserts it after <c>/api/</c> and restores the token-free URI in <c>finally</c>.</summary>
+/// <summary>The only code that sees the token: inserts it after <c>/api.php/</c> and restores the token-free URI in <c>finally</c>.</summary>
 public sealed class TokenHandler(string token) : DelegatingHandler
 {
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -73,7 +75,7 @@ public sealed class TokenHandler(string token) : DelegatingHandler
 
 /// <summary>
 /// Fixtures mode: checks the token is the sentinel, applies <c>SuperheroApi:Fault</c>, then serves the recorded bodies.
-/// Routes match the path after <c>/api/{token}/</c>.
+/// Routes match the path after <c>/api.php/{token}/</c>.
 /// </summary>
 public sealed class FaultFixtureHandler : HttpMessageHandler
 {
@@ -91,7 +93,7 @@ public sealed class FaultFixtureHandler : HttpMessageHandler
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var segments = request.RequestUri!.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.UnescapeDataString).ToArray();
-        if (segments is not ["api", var token, .. var rest] || rest.Length == 0)
+        if (segments is not [HeroApiHttp.ApiSegment, var token, .. var rest] || rest.Length == 0)
             throw new InvalidOperationException("Fixtures: unexpected path shape.");
         if (token != SuperheroApiOptions.FixturesSentinelToken)
             return Ok(RecordedFixtures.Body("bad_token.json"));
