@@ -21,9 +21,7 @@ builder.Services.AddRazorComponents();
 var app = builder.Build();
 
 SchemaInitializer.Initialize(app.Services.GetRequiredService<SqliteConnectionFactory>());
-var sweepStore = app.Services.GetRequiredService<SweepStore>();
-sweepStore.ResetDenied();
-sweepStore.EnsureMaxKnownId(sweep.InitialMaxKnownId);
+app.Services.GetRequiredService<SweepStore>().ResetDenied();
 app.Logger.LogInformation("Database: {DatabasePath}; API mode {Mode}; sweep {Sweep}", databasePath, api.IsLive ? "Live" : "Fixtures", sweep.Enabled ? "on" : "off");
 
 app.UseExceptionHandler("/Error", createScopeForErrors: true);

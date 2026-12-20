@@ -285,8 +285,8 @@ public class CatalogueSweepTests
             Assert.Equal(pauseBefore, rig.Kv(Model.Kv.PauseMs));
         }, iter: 40, seed: "0Rf5yN2xGh8J");
 
-    // S3: the process dies at EVERY point of a run in turn (right after each API call, just before each upsert, or after
-    // each upsert but before the kv write); after a restart the sweep reaches Finish with the same heroes and absent_ids
+    // S3: the process dies at each injected point of a run in turn (right after each API call, just before each upsert,
+    // or after each upsert but before the kv write; not between gap-fill's MarkAbsent and its kv write, which is benign); after a restart the sweep reaches Finish with the same heroes and absent_ids
     // as an uninterrupted run, and each crash costs at most one repeated call.
     [Fact]
     public Task R1_1_S3_ACrashAtEveryPoint_ThenRestart_SameResult_AtMostOneExtraCall() =>
@@ -321,17 +321,6 @@ public class CatalogueSweepTests
             Assert.Equal("1", rig.Kv(Model.Kv.CatalogueComplete));
             Assert.InRange(rig.Api.Calls.Count, referenceCalls, referenceCalls + 1);
         }
-    }
-
-    [Fact]
-    public void R1_4_EnsureMaxKnownId_WritesTheHigherOfKvAndTheSetting()
-    {
-        using var rig = new Rig();
-        rig.Store.EnsureMaxKnownId(40);
-        Assert.Equal("40", rig.Kv(Model.Kv.MaxKnownId));
-        rig.Store.Set((Model.Kv.MaxKnownId, "900"));
-        rig.Store.EnsureMaxKnownId(40);
-        Assert.Equal("900", rig.Kv(Model.Kv.MaxKnownId));
     }
 
     [Fact]

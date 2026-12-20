@@ -41,14 +41,6 @@ public sealed class SweepStore(SqliteConnectionFactory connections)
         tx.Commit();
     }
 
-    /// <summary>Web startup: stores the higher of kv's max_known_id and the setting, so a host that reads kv without the
-    /// setting (Heroes.Mcp) reports the same range the sweep covers.</summary>
-    public void EnsureMaxKnownId(int initialMaxKnownId)
-    {
-        var max = Read(initialMaxKnownId).MaxKnownId;   // already the higher of kv and the setting
-        Set((Kv.MaxKnownId, max.ToString(CultureInfo.InvariantCulture)));
-    }
-
     /// <summary>Web startup: <c>denied</c> becomes <c>ok</c>, so fixing the token and restarting resumes the sweep.</summary>
     public void ResetDenied()
     {
