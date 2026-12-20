@@ -101,7 +101,7 @@ public class McpJourneyTests
         var structured = McpHost.Structured(result);
         Assert.Equal("catalogue_loading", structured.GetProperty("code").GetString());
         Assert.Equal(message, structured.GetProperty("message").GetString());
-        Assert.Equal(message, McpHost.Text(result));
+        Assert.Equal("catalogue_loading: " + message, McpHost.Text(result));
         Assert.False(File.Exists(host.DatabasePath), "MCP created the database file");
     }
 }

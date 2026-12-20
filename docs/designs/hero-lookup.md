@@ -434,7 +434,7 @@ A step with no invariant to state says so, and why. Test names start with the go
             *   Start with the highest average. Then repeatedly add the hero who raises the score most, with ties going to the higher average and then the lower id.
             *   Once every chosen stat is at its pool best, fill by average.
             *   Skip any hero whose non-null `full_name_key` is already in the squad, and list it.
-        *   **Reasons:** a member gets "{stat} {value}, the squad's best", using the first chosen stat, in request order, where it holds the best (a tie counts as holding it). Otherwise it gets "average {n}", rounded half away from zero.
+        *   **Reasons:** a member gets "{stat} {value}, the squad's best" ("joint best" when another member has the same value), using the first chosen stat, in request order, where it holds the best (a tie counts as holding it). Otherwise it gets "average {n}", rounded half away from zero.
         *   **Settled during the build** (the step was silent): `per_stat.average` is the squad's mean for that stat, to one decimal place; a member's `stats` holds the chosen stats only; stat names, `sort_by` and alignment are lower case and matched exactly; a hero with an unknown chosen stat counts in `left_out_unknown` even if its alignment also differs; `left_out_same_full_name` lists every eligible non-member whose full name a member holds, by id; the text has one line per member, "Label: reason".
         *   **E2E:** CUJ 7.
         *   **Properties:**
@@ -553,7 +553,7 @@ Budget refusal isn't a fault. Tests produce it by seeding `api_calls`.
     *   `failed_ids` counts the `failed` rows.
     *   `/health` adds `database_path`, `budget: {minute_used, day_used, minute_frees_at, day_frees_at}` (when the oldest row leaves each window), `last_success_at` and `last_failure_kind`.
 *   **Text content:** the `notice`, then one line per hero: "Name, Full name, Publisher, #id". Parts that are null are omitted.
-*   **Errors:** `StructuredContent` holds `{code, message}`, and the message is repeated as text.
+*   **Errors:** `StructuredContent` holds `{code, message}`, and the text is "{code}: {message}", because some clients (Claude Code) show only the text.
 *   **Timestamps:** `yyyy-MM-ddTHH:mm:ssZ`, for `fetched_at`, `server_time`, `paused_until` and `sweep_completed_at`.
 
 **Status wording.** This text is used by the Web status line and the MCP `notice`. Dates are written as `20 Dec 2026 14:02`.

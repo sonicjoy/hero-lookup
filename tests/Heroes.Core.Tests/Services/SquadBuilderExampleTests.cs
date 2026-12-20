@@ -83,6 +83,17 @@ public class SquadBuilderExampleTests
     }
 
     [Fact]
+    public void OPT_SQUAD_Reasons_SayJointBest_WhenAnotherMemberTies()
+    {
+        // Both hold speed 100; E's intelligence (100) is its own, so E names intelligence.
+        var squad = SquadBuilder.Build([H(21, 100, 50), H(22, 100, 40), H(23, 60, 100)], new SquadRequest(3, ["speed", "intelligence"]));
+        var reasons = squad.Members.ToDictionary(m => m.Hero.Id, m => m.Reason);
+        Assert.Equal("speed 100, joint best", reasons[21]);
+        Assert.Equal("speed 100, joint best", reasons[22]);
+        Assert.Equal("intelligence 100, the squad's best", reasons[23]);
+    }
+
+    [Fact]
     public void OPT_SQUAD_ZeroIsAKnownValue()
     {
         var squad = SquadBuilder.Build([H(15, 0, 0)], new SquadRequest(1, ["speed"]));

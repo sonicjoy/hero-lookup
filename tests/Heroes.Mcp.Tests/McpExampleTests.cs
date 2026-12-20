@@ -17,7 +17,8 @@ public class McpExampleTests(SeededDb db) : IClassFixture<SeededDb>
     {
         Assert.True(r.IsError);
         Assert.Equal(code, Structured(r).GetProperty("code").GetString());
-        Assert.Equal(Structured(r).GetProperty("message").GetString(), Text(r));
+        // Claude Code shows only the text, so it starts with the code: a model can tell a retryable error from a bad call.
+        Assert.Equal($"{code}: {Structured(r).GetProperty("message").GetString()}", Text(r));
     }
 
     [Theory]

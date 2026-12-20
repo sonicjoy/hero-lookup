@@ -50,8 +50,9 @@ public static class SquadBuilder
             foreach (var s in stats) best[s] = members.Count == 1 ? Value(pick, s) : Math.Max(best[s], Value(pick, s));
         }
 
+        // "joint best" when another member has the same value for that stat.
         string Reason(Hero h) => stats.FirstOrDefault(s => Value(h, s) == best[s]) is { } top
-            ? $"{top} {Value(h, top)}, the squad's best"
+            ? $"{top} {Value(h, top)}, {(members.Any(o => o.Id != h.Id && Value(o, top) == best[top]) ? "joint best" : "the squad's best")}"
             : $"average {Math.Round((double)Sum(h) / stats.Count, MidpointRounding.AwayFromZero)}";
 
         var perStat = members.Count == 0 ? new Dictionary<string, StatSummary>() :

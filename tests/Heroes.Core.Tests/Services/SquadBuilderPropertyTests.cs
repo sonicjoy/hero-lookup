@@ -212,7 +212,11 @@ public class SquadBuilderPropertyTests
             {
                 var holds = c.Request.Stats.FirstOrDefault(s => m.Hero.Stats[s] == best[s]);
                 if (holds is not null)
-                    Assert.Equal($"{holds} {best[holds]}, the squad's best", m.Reason);
+                {
+                    // "joint best" when another member has the same value for that stat (author, 2026-12-20).
+                    var tied = squad.Members.Any(o => o != m && o.Hero.Stats[holds] == best[holds]);
+                    Assert.Equal($"{holds} {best[holds]}, {(tied ? "joint best" : "the squad's best")}", m.Reason);
+                }
                 else
                 {
                     // The spec says "rounded to an integer" without a midpoint rule: accept either way at exactly .5.

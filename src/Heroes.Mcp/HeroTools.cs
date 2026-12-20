@@ -101,7 +101,8 @@ public sealed partial class HeroTools(HeroService heroes, TimeProvider time, Swe
     {
         IsError = true,
         StructuredContent = JsonSerializer.SerializeToElement(new ToolError(code, message), Json),
-        Content = [new TextContentBlock { Text = message }],
+        // Clients such as Claude Code show only the text, so it starts with the code.
+        Content = [new TextContentBlock { Text = $"{code}: {message}" }],
     };
 
     static CallToolResult CatalogueLoading() => Error(ToolErrorCode.CatalogueLoading, CatalogueLoadingMessage);
