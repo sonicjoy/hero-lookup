@@ -128,7 +128,7 @@ The solution has three projects:
 
 1.  **Letter searches.** Search each of `a o e i - u s q` that isn't in `letters_done`. Upsert the results, then add the letter.
     *   These 8 letters cover every name in akabab's data, and step 2 catches anyone they miss.
-    *   A letter that fails while the pause is at its 30-minute cap is marked done anyway. Gap-fill then fetches its heroes.
+    *   A letter is searched once a cycle: one that fails is marked done anyway, after the failure's pause. Gap-fill then fetches its heroes (at most 28 ids, for `a`).
 2.  **Gap-fill.** Call `/id` for each id from 1 to `max_known_id` (the higher of 732 and the highest id seen) that this cycle hasn't touched: an id with no `heroes` row whose `fetched_at`, and no `absent_ids` row whose `checked_at`, is after `coalesce(sweep_completed_at, 0)`.
     *   This one rule covers a cold start, a new hero at an unused id, a hero renamed so that no letter search returns it, and an id that failed or was invalid last cycle.
     *   A hero stored by `/id` deletes any `absent_ids` row for its id. A result of "invalid id" deletes the `heroes` row and writes an `invalid` row. Any other failure, including a record the mapper skipped, writes a `failed` row and keeps the old hero.
@@ -374,7 +374,7 @@ A step with no invariant to state says so, and why. Test names start with the go
     *   **Tier:** standard.
     *   **Properties:**
         *   against a fake API, every valid id ends in `heroes` and every other id in `absent_ids`;
-        *   against a fake API where some ids and some letters always fail, every cycle reaches Finish, no id or probe is called twice in a cycle, and a failing letter is called at most 7 times (it is retried until the pause reaches its 30-minute cap, as the sweep rules say);
+        *   against a fake API where some ids and some letters always fail, every cycle reaches Finish, and no id, probe or letter is called twice in a cycle;
         *   against a fake API that changes between cycles (adds heroes at unused ids in range, or up to 5 apart above `max_known_id`; renames heroes, including to names with none of the 8 letters; removes heroes), after the next cycle `heroes` matches the fake API exactly, whatever the names;
         *   with no change in the fake API, a cycle costs 8 letter calls plus 5 probes, and the probes write no row;
         *   a complete, fresh catalogue makes zero calls;

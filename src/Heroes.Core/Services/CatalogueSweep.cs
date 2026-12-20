@@ -83,7 +83,6 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
 
             case ApiResult.Failed failed:
             {
-                var atCap = state.PauseMs >= MaxPauseMs;
                 var pause = state.PauseMs <= 0 ? MinPauseMs : Math.Min(state.PauseMs * 2, MaxPauseMs);
                 var until = nowMs + pause;
                 var writes = new List<(string, string?)>
@@ -92,7 +91,8 @@ public sealed class CatalogueSweep(IHeroApiClient api, IHeroRepository heroes, S
                 };
                 switch (phase)
                 {
-                    case Phase.Letter when atCap: writes.Add((Kv.LettersDone, Join(state.LettersDone, letter!))); break;
+                    // One call per letter a cycle: gap-fill fetches whatever this letter would have returned.
+                    case Phase.Letter: writes.Add((Kv.LettersDone, Join(state.LettersDone, letter!))); break;
                     case Phase.GapFill: store.MarkAbsent(id, "failed", nowMs); break;
                     case Phase.Probe: writes.Add((Kv.ProbesDone, Str(state.ProbesDone + 1))); break;
                 }

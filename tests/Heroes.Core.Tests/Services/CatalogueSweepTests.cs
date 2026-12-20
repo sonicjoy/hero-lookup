@@ -138,10 +138,10 @@ public class CatalogueSweepTests
             Assert.Equal("1", rig.Kv(Model.Kv.CatalogueComplete));
         }, iter: 40, seed: "0Hq1sE3kVb7Z");
 
-    // Property: with ids and letters that always fail, every cycle reaches Finish; no id or probe is called twice
-    // in a cycle, and a failing letter at most 7 times (it is retried until the pause reaches its cap).
+    // Property: with ids and letters that always fail, every cycle reaches Finish, and no id, probe
+    // or letter is called twice in a cycle.
     [Fact]
-    public Task R1_1_FailingIdsAndLetters_EveryCycleFinishes_WithoutRepeats() =>
+    public Task R1_1_FailingIdsAndLetters_EveryCycleFinishes_WithNoCallRepeated() =>
         Gen.Select(CatalogueInRange, Gen.Int[1, InitialMax + 5].Array[0, 6], Gen.OneOf(Letters).Array[0, 3], Gen.Int[1, 3]).SampleAsync(async (catalogue, failingIds, failingLetters, cycles) =>
         {
             using var rig = new Rig();
@@ -153,8 +153,7 @@ public class CatalogueSweepTests
                 rig.Api.Calls.Clear();
                 Assert.IsType<SweepStep.Done>((await rig.RunUntilIdle())[^1]);
                 var calls = rig.Api.Calls.GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
-                Assert.All(calls.Where(c => c.Key.StartsWith("id:")), c => Assert.Equal(1, c.Value));
-                Assert.All(calls.Where(c => c.Key.StartsWith("search:")), c => Assert.InRange(c.Value, 1, 7));
+                Assert.All(calls, c => Assert.Equal(1, c.Value));
                 // A failing id that gap-fill called is recorded as failed (a letter search may have stored it instead).
                 foreach (var id in failingIds.Where(i => i <= InitialMax && calls.ContainsKey("id:" + i)))
                     Assert.Equal("failed", rig.Absent()[id]);
