@@ -1,0 +1,10 @@
+@using Heroes.Core.Model
+
+@* One list row: a link that opens the hero's card beside the list. The text is the X-DUP label, so heroes who share a name stay apart. *@
+<a class="hero-row" id="hero-@Hero.Id" href="@Href" aria-current="@(Current ? "true" : null)">@Hero.Label</a>
+
+@code {
+    [Parameter, EditorRequired] public Hero Hero { get; set; } = default!;
+    [Parameter] public string Href { get; set; } = "";
+    [Parameter] public bool Current { get; set; }
+}

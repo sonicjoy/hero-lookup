@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Heroes.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Api\Fixtures\*.json" LogicalName="Fixtures/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Images\images-lg.json" LogicalName="Images/images-lg.json" />
+  </ItemGroup>
+</Project>

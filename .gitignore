@@ -30,3 +30,11 @@ Thumbs.db
 
 # akabab dataset copy: third-party data, re-downloadable, not committed
 spike/spike-output/fixtures/akabab/all.json
+
+# Build and tool output
+publish/
+StrykerOutput/
+*.db*
+
+# Local settings that could hold a token
+appsettings.Development.json

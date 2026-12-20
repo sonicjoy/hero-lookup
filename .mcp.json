@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "heroes": {
+      "command": "dotnet",
+      "args": ["publish/mcp/Heroes.Mcp.dll"],
+      "env": {
+        "Heroes__DatabasePath": "${HEROES_DB_PATH}"
+      }
+    }
+  }
+}

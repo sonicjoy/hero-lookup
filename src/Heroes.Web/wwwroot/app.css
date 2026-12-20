@@ -1,0 +1,127 @@
+/* Hero lookup: plain CSS, no framework. The card borrows the shape of a collectible fantasy card, in this project's own colours. */
+:root {
+    --ink: #1d1d1f;
+    --muted: #5f6368;
+    --line: #dcdcdc;
+    --accent: #b3261e;
+    --good: #2e6fbf;
+    --bad: #a8322b;
+    --neutral: #6b6f76;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.4;
+}
+
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--good); outline-offset: 2px; }
+
+.visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Header: title, search, status, letter bar */
+.top { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.5rem 0; }
+.top h1 { margin: 0 0 1rem; font-size: 2rem; letter-spacing: .02em; text-transform: uppercase; }
+.top form { display: flex; gap: .5rem; padding: 1rem; background: #f2f2f2; }
+.top input { flex: 1; padding: .6rem .8rem; font: inherit; border: 1px solid #b9b9b9; background: #fff; }
+.top button { padding: .6rem 1.2rem; font: inherit; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+#status { color: var(--muted); font-size: .9rem; margin: .75rem 0; }
+
+.letters { display: flex; flex-wrap: wrap; gap: .15rem; padding: .5rem 0 1rem; border-bottom: 1px solid var(--line); }
+.letters a, .letters span { min-width: 2rem; padding: .35rem .4rem; text-align: center; font-weight: 600; }
+.letters a { text-decoration: none; }
+.letters a:hover { color: var(--accent); }
+.letters a[aria-current="page"] { color: #fff; background: var(--accent); }
+.letters span { color: #c4c4c4; font-weight: 400; }
+
+/* Two columns: the list, and the card panel */
+.index {
+    max-width: 1200px; margin: 0 auto; padding: 1.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 2rem; align-items: start;
+}
+.heading { margin: 0 0 .25rem; font-size: 3.5rem; line-height: 1; color: var(--accent); }
+.oldest, .pages { color: var(--muted); font-size: .85rem; }
+.not-found { color: var(--muted); }
+
+.rows { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+.hero-row { display: block; padding: .55rem .25rem; border-bottom: 1px solid #eee; text-decoration: none; }
+.hero-row:hover { color: var(--accent); }
+.hero-row[aria-current="true"] { color: var(--accent); font-weight: 600; }
+
+.pages { display: flex; gap: 1rem; align-items: center; }
+.panel .choose { color: var(--muted); padding: 2rem 1rem; border: 2px dashed var(--line); text-align: center; }
+.panel .back { display: inline-block; margin-top: .75rem; font-size: .9rem; }
+
+@media (min-width: 900px) and (min-height: 700px) {
+    .panel { position: sticky; top: 1rem; }
+}
+
+@media (max-width: 899px) {
+    .index { grid-template-columns: 1fr; }
+    .panel { order: -1; }
+    .panel .choose { display: none; }
+    .rows { grid-template-columns: 1fr; }
+}
+
+/* The trading card */
+.hero-card {
+    --frame: var(--neutral);
+    max-width: 420px;
+    position: relative;
+    border: 10px solid #151515;
+    border-radius: 18px;
+    background: #151515;
+    color: #f4f1ea;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    overflow: hidden;
+}
+.hero-card.align-good { --frame: var(--good); }
+.hero-card.align-bad { --frame: var(--bad); }
+
+.hero-card .art { position: relative; padding-top: 3rem; min-height: 300px; border-radius: 10px 10px 0 0; overflow: hidden; background: #0d0d0d; }
+/* The whole picture, never cropped: as wide as the name bar and type line (inset .5rem each side), at its own proportions. */
+.hero-card .art img { width: calc(100% - 1rem); height: auto; margin: 0 auto; display: block; }
+/* The placeholder keeps a hero picture's size (480 x 640, as wide as the img); it is shifted up, so its top is cut
+   off and the freed strip at the bottom holds the caption, clear of the type line that overlaps the art box. */
+.hero-card figure { position: relative; width: calc(100% - 1rem); margin: 0 auto; aspect-ratio: 3 / 4; overflow: hidden; }
+.hero-card .art figure img { width: 100%; height: 100%; object-fit: cover; transform: translateY(-2.8rem); }
+.hero-card figcaption { position: absolute; left: 0; right: 0; bottom: 1.3rem; text-align: center; font-size: .85rem; color: #b9b4a8; }
+
+.hero-card .name-bar {
+    position: absolute; top: .5rem; left: .5rem; right: .5rem;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: .35rem .8rem;
+    background: rgba(245, 241, 232, .94); color: #151515;
+    border: 2px solid var(--frame); border-radius: 12px 12px 4px 4px;
+}
+.hero-card .name-bar h2 { margin: 0; font-size: 1.2rem; font-family: Georgia, "Times New Roman", serif; }
+.hero-card .name-bar .id { font-size: .85rem; color: #555; }
+
+.hero-card .type-line {
+    margin: -1rem .5rem 0; position: relative;
+    padding: .35rem .8rem;
+    background: #f5f1e8; color: #151515; font-weight: 600; text-transform: capitalize;
+    border: 2px solid var(--frame); border-radius: 4px;
+}
+
+.hero-card .text-box { margin: .5rem; padding: .5rem .7rem .6rem; background: #232323; border: 1px solid var(--frame); border-radius: 4px; }
+.hero-card .full-name { margin: 0 0 .35rem; font-size: .9rem; font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.hero-card dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .05rem .6rem; margin: 0; font-size: .8rem; }
+.hero-card dt { color: #b9b4a8; }
+.hero-card dd { margin: 0; }
+.hero-card dl.stats { grid-template-columns: repeat(6, 1fr); gap: 0 .25rem; margin-top: .45rem; padding-top: .4rem; border-top: 1px solid #3a3a3a; text-align: center; }
+.hero-card dl.stats dt { grid-row: 1; font-size: .7rem; letter-spacing: .05em; }
+.hero-card dl.stats dd { grid-row: 2; font-weight: 700; }
+.hero-card abbr { text-decoration: none; }
+
+.hero-card footer { padding: .2rem .8rem .5rem; font-size: .75rem; color: #b9b4a8; }
+.hero-card footer p { margin: .2rem 0; }
+.hero-card footer a { color: #f4f1ea; }

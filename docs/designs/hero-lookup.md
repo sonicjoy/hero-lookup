@@ -52,7 +52,7 @@ ID prefixes:
 | R1.4 | Serve every query from the cache, and record when each hero was fetched | `HeroService` depends only on the repository; every card and tool result shows `fetched_at` | 5 |
 | R1.5 | Rate limits, timeouts and bad responses don't crash the product or show raw errors | Each injected fault leaves both hosts running; the web shows fixed status text | 4, 7 |
 | R1.6 | The token is never committed, logged or shown | A sentinel token is found in no log, exception, page, `/health` output or MCP result | 4, 7, 8 |
-| R2.1 | A list of heroes with search and paging | Search by name over the cache, 20 to a page | 7 |
+| R2.1 | A list of heroes with search, paging and an A–Z index | Search by name over the cache, or browse by first letter; Web shows 100 rows a page, MCP 20 ([addendum](hero-lookup-web-index.md)) | 7 |
 | R2.2 | A hero card with image, gender, race, height, weight, eye and hair colour | The image and the 6 appearance fields render, with "Unknown" or a placeholder where needed | 7 |
 | R3.1 | Hero search and details for an agent, from the same cache | `search_heroes` and `get_hero` pass in MCP Inspector and in Claude Code | 8 |
 | OPT-SQUAD | A squad tool: size and stats in, a team with a reason per hero out | Property tests; one live call from Claude Code | 9 |
@@ -78,7 +78,7 @@ Each CUJ has one end-to-end (E2E) test, listed in the plan.
 
 | # | Given | When | Then |
 | --- | --- | --- | --- |
-| 1 | The catalogue is complete | A person searches "batman" | Rows start "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". Each card shows the image, the 6 appearance fields ("Unknown" where null) and "Data from … UTC (n days old)". No request is reserved |
+| 1 | The catalogue is complete | A person searches "batman" (amended: then opens #70; see [addendum](hero-lookup-web-index.md)) | Rows start "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". Each card shows the image, the 6 appearance fields ("Unknown" where null) and "Data from … UTC (n days old)". No request is reserved |
 | 2 | An empty database and a valid token | Web starts | The sweep loads the catalogue at one call every 10 s. The status line reads "Catalogue loading: N of M ids checked", then "Catalogue: K heroes, updated …" |
 | 3 | The budget is spent, or the API is down | A person searches | Results come from the cache as usual, and the status line adds "Updates paused until HH:MM UTC" |
 | 4 | The token is rejected or missing | The sweep tries a call | The sweep stops. The status line says "Live updates are unavailable; showing saved data". `/health` and the MCP `catalogue` block show `updates: denied` |
@@ -128,13 +128,14 @@ The solution has three projects:
 
 1.  **Letter searches.** Search each of `a o e i - u s q` that isn't in `letters_done`. Upsert the results, then add the letter.
     *   These 8 letters cover every name in akabab's data, and step 2 catches anyone they miss.
-    *   A letter that fails while the pause is at its 30-minute cap is marked done anyway. Gap-fill then fetches its heroes.
-2.  **Gap-fill.** Call `/id` for each id from 1 to `max_known_id` (the higher of 732 and the highest id seen) that this cycle hasn't touched: an id with no `heroes` row whose `fetched_at`, and no `absent_ids` row whose `checked_at`, is after `coalesce(sweep_completed_at, 0)`.
+    *   A letter is searched once a cycle: one that fails is marked done anyway, after the failure's pause. Gap-fill then fetches its heroes (at most 28 ids, for `a`).
+2.  **Gap-fill.** Call `/id` for each id from 1 to `max_known_id` (`Catalogue:MaxKnownId`, 732 by default, at first; raised only by an answered probe, or by a letter search hit at most 100 above the current `max_known_id`, which an earlier letter in the same cycle may already have raised) that this cycle hasn't touched: an id with no `heroes` row whose `fetched_at`, and no `absent_ids` row whose `checked_at`, is after `coalesce(sweep_completed_at, 0)`.
     *   This one rule covers a cold start, a new hero at an unused id, a hero renamed so that no letter search returns it, and an id that failed or was invalid last cycle.
     *   A hero stored by `/id` deletes any `absent_ids` row for its id. A result of "invalid id" deletes the `heroes` row and writes an `invalid` row. Any other failure, including a record the mapper skipped, writes a `failed` row and keeps the old hero.
     *   Every call touches its id, so no id is called twice in a cycle. Today the letters return all 732 ids, so gap-fill costs nothing.
-3.  **Probe.** Call `/id` for id `max_known_id + 1 + probes_done`, until `probes_done` reaches 5. A hero found is stored, `max_known_id` becomes its id and `probes_done` resets to 0, so the window moves on. Any other result adds 1 to `probes_done` and writes no row, so those ids are probed again next cycle. Because the count is in `kv`, a restart or a failure never repeats a probe.
+3.  **Probe.** Call `/id` for id `max_known_id + 1 + probes_done`, until `probes_done` reaches 5. A hero found is stored, `max_known_id` becomes its id and `probes_done` resets to 0, so the window moves on; the probe ids it skipped get `invalid` rows (unless they hold a hero), so gap-fill doesn't call them again this cycle. A hero in any other answer with a higher id is stored but doesn't raise `max_known_id`, so one bad id can't send gap-fill walking toward it. Any other result adds 1 to `probes_done` and writes no row: those ids are probed again next cycle, unless a later probe in the cycle hits, which gives them the `invalid` rows above. Because the count is in `kv`, a restart or a failure never repeats a probe.
     *   This finds new heroes above the known range whatever their names, for 5 requests a cycle. A new id more than 5 past the last known one, on a hero whose name has none of the 8 letters, can't be found: the API has no endpoint that lists ids.
+    *   A hero stored above the range (from a letter hit more than 100 past it, or an answer for another id) is refreshed only while a letter search returns it; `/id` never re-checks it. NEXT.md lists this and the sweep's other known limits.
 4.  **Finish.** In one transaction, set `catalogue_complete = 1` and `sweep_completed_at`, and clear `letters_done` and `probes_done`.
 
 What follows from those rules:
@@ -208,6 +209,7 @@ Every result carries a `catalogue` block with the same fields as `/health`, plus
 
 ### Web (Heroes.Web)
 
+*   **Amended** by [hero-lookup-web-index.md](hero-lookup-web-index.md): an A–Z index, rows as links, and the card in a panel beside the list. The lines below describe the first version.
 *   **`/?q=&page=`:** a GET search form, the status line, "Oldest data on this page: …", and 20 rows.
     *   Each row is a closed `<details>`. Its summary starts "Name, Full name, Publisher, #id", and its body is a `HeroCard`.
 *   **`HeroCard`:** the image or the placeholder, the 6 appearance fields, the data age, and "Same full name: Giant-Man #282, …".
@@ -219,7 +221,7 @@ Every result carries a `catalogue` block with the same fields as `/health`, plus
 *   **The token:** only Heroes.Web reads it, and only the Token handler uses it.
     *   That handler inserts the token into the absolute URI and restores the token-free URI in `finally`.
     *   The HttpClient loggers are removed, and exceptions are wrapped without the URI.
-*   **Logging:** each call writes one log line: kind, target (a letter or an id), outcome, duration, heroes returned, and the budget left.
+*   **Logging:** each call writes one log line: kind, target (a letter or an id), outcome, duration, heroes returned, and the budget left. An `http_other` outcome also shows the HTTP status and, for a redirect, its target with the token replaced by `REDACTED` (decisions.md, 2026-12-20).
 *   **Modes:** Fixtures mode is the default everywhere, and Live mode must be set explicitly.
 
 ### Squad (OPT-SQUAD)
@@ -349,7 +351,7 @@ A step with no invariant to state says so, and why. Test names start with the go
     *   **Build:**
         *   `IHeroApiClient.SearchAsync(letter)` and `GetAsync(id)`, which return `Found(heroes)`, `NotFound`, `Invalid`, `Denied`, `Refused(window, retryAfter)` or `Failed(kind)`;
         *   the client reserves budget, calls the API, completes the reservation, and logs;
-        *   `BaseAddress = https://superheroapi.com/api/`;
+        *   `BaseAddress = https://www.superheroapi.com/api.php/` (the old `https://superheroapi.com/api/` now answers 302 to it; changed 2026-12-20, see decisions.md);
         *   the handler chain: Timeout (10 s, on `TimeProvider`) → Token → Fault/Fixture in Fixtures mode, or the real handler in Live mode;
         *   the Fixture handler: it checks that the token segment equals the sentinel and strips it before routing. A wrong token gets the `bad_token` body;
         *   the fault table and fixture routing in Reference.
@@ -433,7 +435,8 @@ A step with no invariant to state says so, and why. Test names start with the go
             *   Start with the highest average. Then repeatedly add the hero who raises the score most, with ties going to the higher average and then the lower id.
             *   Once every chosen stat is at its pool best, fill by average.
             *   Skip any hero whose non-null `full_name_key` is already in the squad, and list it.
-        *   **Reasons:** a member gets "{stat} {value}, the squad's best", using the first chosen stat, in request order, where it holds the best. Otherwise it gets "average {n}", rounded to an integer.
+        *   **Reasons:** a member gets "{stat} {value}, the squad's best" ("joint best" when another member has the same value), using the first chosen stat, in request order, where it holds the best (a tie counts as holding it). Otherwise it gets "average {n}", rounded half away from zero.
+        *   **Settled during the build** (the step was silent): `per_stat.average` is the squad's mean for that stat, to one decimal place; a member's `stats` holds the chosen stats only; stat names, `sort_by` and alignment are lower case and matched exactly; a hero with an unknown chosen stat counts in `left_out_unknown` even if its alignment also differs; `left_out_same_full_name` lists every eligible non-member whose full name a member holds, by id; the text has one line per member, "Label: reason".
         *   **E2E:** CUJ 7.
         *   **Properties:**
             *   the squad is no larger than requested;
@@ -448,7 +451,7 @@ A step with no invariant to state says so, and why. Test names start with the go
         *   the README: setup, the token, a local database path, how to run, the runbook, and how the time was spent;
         *   NEXT.md: the cuts; the deferred tests; re-mapping stored rows from `raw_json` when the mapper changes; `open=` permalinks (a URL that opens one hero's card); an image cache served by Web; snapshot paging (stable pages while the sweep inserts rows); and the production swaps;
         *   the PR description and `docs/decisions.md`.
-    *   **Secrets scan:** `git grep -c -F "$TOKEN"`, with the token read from user secrets. It prints counts only, and is skipped when no token is set.
+    *   **Secrets scan:** the README's one-line PowerShell command. It reads the token from user secrets without printing it, passes it to `git grep -c -F -f -` on stdin, and searches every commit not on a remote plus the working tree. It prints counts only and the number of commits scanned, and says SKIPPED when no token is set or no commit is unpushed. Commit messages are not scanned.
     *   **Tier:** basic. Docs have no invariant to state.
     *   **Check:** a fresh clone, following only the README, ends with `dotnet test` green.
 
@@ -551,7 +554,7 @@ Budget refusal isn't a fault. Tests produce it by seeding `api_calls`.
     *   `failed_ids` counts the `failed` rows.
     *   `/health` adds `database_path`, `budget: {minute_used, day_used, minute_frees_at, day_frees_at}` (when the oldest row leaves each window), `last_success_at` and `last_failure_kind`.
 *   **Text content:** the `notice`, then one line per hero: "Name, Full name, Publisher, #id". Parts that are null are omitted.
-*   **Errors:** `StructuredContent` holds `{code, message}`, and the message is repeated as text.
+*   **Errors:** `StructuredContent` holds `{code, message}`, and the text is "{code}: {message}", because some clients (Claude Code) show only the text.
 *   **Timestamps:** `yyyy-MM-ddTHH:mm:ssZ`, for `fetched_at`, `server_time`, `paused_until` and `sweep_completed_at`.
 
 **Status wording.** This text is used by the Web status line and the MCP `notice`. Dates are written as `20 Dec 2026 14:02`.
@@ -579,7 +582,7 @@ Budget refusal isn't a fault. Tests produce it by seeding `api_calls`.
 | `SuperheroApi:Fault` | `none`, `timeout`, `error_body`, `bad_json`, `html`, `http_429`, `http_503` or `access_denied` |
 | `Sweep:Enabled`, `Sweep:Ttl`, `Catalogue:MaxKnownId` | true, 7 days, 732 |
 
-**Fixture routing.** These rules match the path after `/api/{token}/`. Files are embedded resources, and the handler returns the `body` from the spike recording wrapper.
+**Fixture routing.** These rules match the path after `/api.php/{token}/`. Files are embedded resources, and the handler returns the `body` from the spike recording wrapper.
 
 *   `search/{letter}` for the 8 letters returns the recorded file. `-` maps to `search_dash.json`.
 *   `{id}` returns the record with that id from the union of the letter files, using the flat `/id` body shape. If there is none, it returns the `invalid id` body.

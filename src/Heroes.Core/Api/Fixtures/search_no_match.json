@@ -1,0 +1,37 @@
+{
+  "request": {
+    "path": "/api/<TOKEN>/search/zzqxv",
+    "purpose": "Error shape for no results (HTTP 200?)"
+  },
+  "status": 200,
+  "duration_ms": 1258,
+  "headers": {
+    "Date": "Sun, 20 Dec 2026 13:39:55 GMT",
+    "Content-Type": "application/json",
+    "Transfer-Encoding": "chunked",
+    "Connection": "close",
+    "x-powered-by": "PHP/7.2.34",
+    "access-control-allow-origin": "*",
+    "access-control-allow-credentials": "false",
+    "access-control-allow-methods": "GET",
+    "access-control-allow-headers": "Origin, X-Requested-With, Content-Type, Accept",
+    "access-control-max-age": "86400",
+    "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+    "vary": "Accept-Encoding",
+    "Server": "cloudflare",
+    "platform": "hostinger",
+    "panel": "hpanel",
+    "content-security-policy": "upgrade-insecure-requests",
+    "alt-svc": "h3=\":443\"; ma=86400",
+    "x-turbo-charged-by": "LiteSpeed",
+    "cf-cache-status": "DYNAMIC",
+    "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=YHLaLI%2F%2F7%2BzwKL2fuNE1ozvXJMl5kQdF8TsLUdnikx64jOV8e96J1tV21XS3fm2B5wsmnXa0EBDM20mZvUup8Z0v0zM1%2FSYUVet5iat2oEAfZTtzoqsSlaget6Zjw%2FfC1aHQ000i%2Fg%3D%3D\"}]}",
+    "CF-RAY": "a6cf0e4dd8bd8560-LHR"
+  },
+  "rate_limit_headers": {},
+  "transport_error": null,
+  "body": {
+    "response": "error",
+    "error": "character with given name not found"
+  }
+}

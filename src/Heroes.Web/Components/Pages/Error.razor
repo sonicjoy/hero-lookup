@@ -1,0 +1,16 @@
+@page "/Error"
+
+<PageTitle>Error</PageTitle>
+
+<h1>Something went wrong</h1>
+<p>Something went wrong on our side. Reference: @RequestId</p>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    // The request's TraceIdentifier, as the design says; the exception handler logs the same request.
+    protected override void OnInitialized() => RequestId = HttpContext?.TraceIdentifier;
+}
