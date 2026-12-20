@@ -22,7 +22,8 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
     public const int MaxIds = 10;
     public const string CatalogueLoadingMessage = "The catalogue hasn't been loaded yet. Start the web app once to load it.";
 
-    static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+    /// <summary>snake_case: used for results and, through Program, for the tools' input and output schemas, so they agree.</summary>
+    public static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
     readonly ILogger log = (ILogger?)log ?? NullLogger.Instance;
 
     [McpServerTool(Name = "search_heroes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(SearchResult))]
@@ -44,7 +45,7 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
     [McpServerTool(Name = "get_hero", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(GetHeroResult))]
     [Description("Full details for 1 to 10 heroes by id, in one call: appearance, powerstats, image URL, data age, and other records with the same full name. Ids with no hero are listed under not_found." + Notes)]
     public Task<CallToolResult> GetHero(
-        [Description("1 to 10 hero ids.")] int[] ids,
+        [Description("1 to 10 hero ids.")] int[]? ids = null,
         CancellationToken ct = default) => Run(async () =>
     {
         if (ids is null || ids.Length is < 1 or > MaxIds) return Error("invalid_argument", $"ids must hold 1 to {MaxIds} ids.");
@@ -68,9 +69,7 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
         {
             ("full_name", h.FullName), ("publisher", h.Publisher), ("alignment", h.Alignment), ("gender", h.Gender), ("race", h.Race),
             ("height_cm", h.HeightCm), ("weight_kg", h.WeightKg), ("eye_colour", h.EyeColour), ("hair_colour", h.HairColour),
-            ("intelligence", s.Intelligence), ("strength", s.Strength), ("speed", s.Speed),
-            ("durability", s.Durability), ("power", s.Power), ("combat", s.Combat),
-        };
+        }.Concat(Powerstats.Names.Select(n => (Name: n, Value: (object?)s[n])));
         return new HeroDto(h.Id, h.Name, h.FullName, h.Publisher, h.Alignment, h.Gender, h.Race, h.HeightCm, h.WeightKg, h.EyeColour, h.HairColour,
             new PowerstatsDto(s.Intelligence, s.Strength, s.Speed, s.Durability, s.Power, s.Combat),
             ImageIndex.UrlFor(h.Id), Iso(h.FetchedAtMs), Math.Max(0, (int)Math.Floor((now - fetched).TotalDays)), now - fetched > sweep.Ttl,
@@ -82,13 +81,10 @@ public sealed class HeroTools(HeroService heroes, TimeProvider time, SweepOption
 
     static string Iso(long ms) => StatusText.Iso(DateTimeOffset.FromUnixTimeMilliseconds(ms))!;
 
-    /// <summary>"Name, Full name, Publisher, #id", with null parts left out: the same label as a Web row.</summary>
-    public static string Label(Hero h) => string.Join(", ", new[] { h.Name, h.FullName, h.Publisher }.Where(p => p is not null)) + $", #{h.Id}";
-
     static CallToolResult Ok<T>(T result, string notice, IEnumerable<Hero> listed) => new()
     {
         StructuredContent = JsonSerializer.SerializeToElement(result, Json),
-        Content = [new TextContentBlock { Text = string.Join("\n", listed.Select(Label).Prepend(notice)) }],
+        Content = [new TextContentBlock { Text = string.Join("\n", listed.Select(h => h.Label).Prepend(notice)) }],
     };
 
     static CallToolResult Error(string code, string message) => new()

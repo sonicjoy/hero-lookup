@@ -17,7 +17,11 @@ public sealed record Hero(
     string? HairColour,
     Powerstats Stats,
     string RawJson,
-    long FetchedAtMs);
+    long FetchedAtMs)
+{
+    /// <summary>"Name, Full name, Publisher, #id", with unknown parts left out. Names repeat, so the id is always shown.</summary>
+    public string Label => string.Join(", ", new[] { Name, FullName, Publisher }.Where(p => p is not null)) + $", #{Id}";
+}
 
 public sealed record Powerstats(int? Intelligence, int? Strength, int? Speed, int? Durability, int? Power, int? Combat)
 {

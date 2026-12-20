@@ -65,10 +65,33 @@ public class EntryPointTests
     [InlineData("http://0.0.0.0:5197")]
     [InlineData("http://*:5197")]
     [InlineData("http://localhost:5197;http://192.168.1.10:5197")]
-    public async Task R1_6_NonLocalUrl_FailsAtStartup(string urls)
+    public async Task R1_6_NonLocalUrl_FailsAtStartup(string urls) => await AssertRefused(new() { ["ASPNETCORE_URLS"] = urls });
+
+    // Kestrel takes addresses from more places than the urls key: each is checked before anything binds.
+    [Theory]
+    [InlineData("Kestrel__Endpoints__Http__Url", "http://192.0.2.1:5198")]
+    [InlineData("Kestrel__Endpoints__Web__Url", "http://0.0.0.0:5198")]
+    [InlineData("ASPNETCORE_HTTP_PORTS", "5198")]
+    [InlineData("ASPNETCORE_HTTPS_PORTS", "5199")]
+    [InlineData("HTTP_PORTS", "5198")]
+    public async Task R1_6_NonLocalAddress_FromAnyConfigRoute_FailsAtStartup(string key, string value) => await AssertRefused(new() { [key] = value });
+
+    [Theory]
+    [InlineData("http://localhost:5000", true)]
+    [InlineData("http://127.0.0.1:5000", true)]
+    [InlineData("http://127.0.0.2:5000", true)]
+    [InlineData("http://[::1]:5000", true)]
+    [InlineData("http://0.0.0.0:5000", false)]
+    [InlineData("http://[::]:5000", false)]
+    [InlineData("http://192.168.1.10:5000", false)]
+    [InlineData("http://*:5000", false)]
+    [InlineData("http://+:5000", false)]
+    public void R1_6_BoundAddresses_AreCheckedAfterStart(string address, bool local) => Assert.Equal(local, LocalhostOnly.IsLocal(address));
+
+    static async Task AssertRefused(Dictionary<string, string> env)
     {
         using var db = new Heroes.Core.Tests.TempDbShim();
-        var (exit, output) = await Run(db.DbPath, "", new Dictionary<string, string> { ["ASPNETCORE_URLS"] = urls });
+        var (exit, output) = await Run(db.DbPath, "", env);
         Assert.NotEqual(0, exit);
         Assert.Contains("localhost only", output);
         SqliteConnection.ClearAllPools();

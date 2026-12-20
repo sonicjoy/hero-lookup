@@ -44,6 +44,17 @@ public class HeroMapperExampleTests
     [InlineData("\u0663 kg")]
     public void R1_3_OverlongOrNonAsciiWeights_AreUnknown_NotAnException(string metric) => Assert.Null(HeroMapper.WeightKg(Pair(metric)));
 
+    // Hero text is third-party data: a line break in a name must not start a new line in MCP text or a label.
+    [Theory]
+    [InlineData("Bat\nman", "Bat man")]
+    [InlineData("Bat\r\nman", "Bat  man")]
+    [InlineData("\tBatman\u0007", "Batman")]
+    [InlineData("Bat\u2028man", "Bat man")]
+    public void R3_1_ControlCharacters_BecomeSpaces(string raw, string expected) => Assert.Equal(expected, HeroMapper.Text(raw));
+
+    [Fact]
+    public void R3_1_OnlyControlCharacters_IsUnknown() => Assert.Null(HeroMapper.Text("\n\r\t"));
+
     [Fact]
     public void R1_3_ABadHeight_KeepsTheHero()
     {

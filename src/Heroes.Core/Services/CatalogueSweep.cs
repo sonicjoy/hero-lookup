@@ -12,6 +12,15 @@ public sealed class SweepOptions
     public bool Enabled { get; set; } = true;
     public TimeSpan Ttl { get; set; } = TimeSpan.FromDays(7);
     public int InitialMaxKnownId { get; set; } = Kv.DefaultMaxKnownId;
+
+    /// <summary><c>Sweep:*</c> plus <c>Catalogue:MaxKnownId</c>, read the same way by both hosts.</summary>
+    public static SweepOptions From(Microsoft.Extensions.Configuration.IConfiguration configuration)
+    {
+        var options = new SweepOptions();
+        Microsoft.Extensions.Configuration.ConfigurationBinder.Bind(configuration.GetSection(Section), options);
+        if (int.TryParse(configuration["Catalogue:MaxKnownId"], out var maxKnownId)) options.InitialMaxKnownId = maxKnownId;
+        return options;
+    }
 }
 
 public abstract record SweepStep

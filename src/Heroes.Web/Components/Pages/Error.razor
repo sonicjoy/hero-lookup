@@ -1,5 +1,4 @@
 @page "/Error"
-@using System.Diagnostics
 
 <PageTitle>Error</PageTitle>
 
@@ -12,6 +11,6 @@
 
     private string? RequestId { get; set; }
 
-    protected override void OnInitialized() =>
-        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    // The request's TraceIdentifier, as the design says; the exception handler logs the same request.
+    protected override void OnInitialized() => RequestId = HttpContext?.TraceIdentifier;
 }

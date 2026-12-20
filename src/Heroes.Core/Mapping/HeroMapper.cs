@@ -82,10 +82,13 @@ public static partial class HeroMapper
     public static int? Stat(string? text) =>
         Text(text) is { } t && int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : null;
 
-    /// <summary><c>null</c>, <c>""</c>, <c>"-"</c> and <c>"null"</c> (any case) → null; otherwise the trimmed text.</summary>
+    /// <summary>
+    /// <c>null</c>, <c>""</c>, <c>"-"</c> and <c>"null"</c> (any case) → null; otherwise the trimmed text, with control
+    /// characters and line breaks made spaces (hero text is third-party data: it must not start a line of its own).
+    /// </summary>
     public static string? Text(string? value)
     {
-        var t = value?.Trim();
+        var t = value is null ? null : new string([.. value.Select(c => char.IsControl(c) || c is '\u2028' or '\u2029' ? ' ' : c)]).Trim();
         return string.IsNullOrEmpty(t) || t == "-" || t.Equals("null", StringComparison.OrdinalIgnoreCase) ? null : t;
     }
 

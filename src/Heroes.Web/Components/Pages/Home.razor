@@ -18,7 +18,11 @@
 
 @if (result.Heroes.Count == 0)
 {
-    @if (!string.IsNullOrWhiteSpace(Q))
+    @if (result.Total > 0)
+    {
+        <p class="not-found">Page @result.Page is past the last page (@LastPage). <a href="@Link(1)">Go to page 1</a></p>
+    }
+    else if (!string.IsNullOrWhiteSpace(Q))
     {
         <p class="not-found">@StatusText.NotFound(Q.Trim(), result.Status)</p>
     }
@@ -35,7 +39,7 @@ else
         {
             <a href="@Link(result.Page - 1)">Previous</a>
         }
-        <span>Page @result.Page of @Math.Max(1, (result.Total + HeroService.PageSize - 1) / HeroService.PageSize) (@result.Total heroes)</span>
+        <span>Page @result.Page of @LastPage (@result.Total heroes)</span>
         @if (result.NextPage is { } next)
         {
             <a href="@Link(next)">Next</a>
@@ -45,7 +49,8 @@ else
 
 @code {
     [SupplyParameterFromQuery] public string? Q { get; set; }
-    [SupplyParameterFromQuery(Name = "page")] public int? PageNumber { get; set; }
+    // Read as text: a page that isn't a whole number in range shows page 1 instead of failing the request.
+    [SupplyParameterFromQuery(Name = "page")] public string? PageText { get; set; }
 
     HeroPage result = default!;
     Dictionary<int, IReadOnlyList<Hero>> same = [];
@@ -55,10 +60,12 @@ else
     protected override async Task OnInitializedAsync()
     {
         now = Time.GetUtcNow();
-        result = await Heroes.SearchAsync(Q, PageNumber ?? 1);
+        result = await Heroes.SearchAsync(Q, int.TryParse(PageText, out var page) ? page : 1);
         foreach (var hero in result.Heroes) same[hero.Id] = await Heroes.SameFullNameAsync(hero);
         if (result.Heroes.Count > 0) oldest = DateTimeOffset.FromUnixTimeMilliseconds(result.Heroes.Min(h => h.FetchedAtMs));
     }
+
+    int LastPage => Math.Max(1, (int)(((long)result.Total + HeroService.PageSize - 1) / HeroService.PageSize));
 
     string Link(int page) => $"/?q={Uri.EscapeDataString(Q ?? "")}&page={page}";
 }

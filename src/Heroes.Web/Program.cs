@@ -1,4 +1,7 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.HostFiltering;
+using Microsoft.AspNetCore.Hosting.Server;
 using Heroes.Core;
 using Heroes.Core.Api;
 using Heroes.Core.Budget;
@@ -10,7 +13,7 @@ using Heroes.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
-LocalhostOnly.Check(builder.Configuration[WebHostDefaults.ServerUrlsKey]);
+LocalhostOnly.Check(builder.Configuration);
 var databasePath = DatabasePath.Validate(builder.Configuration[DatabasePath.SettingName]);
 
 if (args.Contains("--reset-cache"))
@@ -23,14 +26,14 @@ if (args.Contains("--reset-cache"))
 }
 
 var api = builder.Configuration.GetSection(SuperheroApiOptions.Section).Get<SuperheroApiOptions>() ?? new SuperheroApiOptions();
-var sweep = new SweepOptions();
-builder.Configuration.GetSection(SweepOptions.Section).Bind(sweep);
-if (int.TryParse(builder.Configuration["Catalogue:MaxKnownId"], out var maxKnownId)) sweep.InitialMaxKnownId = maxKnownId;
+var sweep = SweepOptions.From(builder.Configuration);
 
 builder.Services.AddHeroesLookups(databasePath, readOnly: false, sweep.InitialMaxKnownId);
 builder.Services.AddHeroesSweep(api, sweep);
 if (sweep.Enabled) builder.Services.AddHostedService<SweepWorker>();
 builder.Services.AddRazorComponents();
+// Set in code, not only in appsettings.json: the file is not loaded when the app starts from another folder.
+builder.Services.PostConfigure<HostFilteringOptions>(o => o.AllowedHosts = ["localhost", "127.0.0.1", "[::1]"]);
 
 var app = builder.Build();
 
@@ -51,13 +54,22 @@ app.MapGet("/health", async (IHeroRepository repository, IRequestBudget budget, 
     var now = time.GetUtcNow();
     var status = await repository.GetStatusAsync();
     var usage = budget.GetUsage();
-    return Results.Json(new HealthReport(
-        CatalogueBlock.From(status, now, sweep.Ttl),
-        databasePath,
-        new HealthBudget(usage.MinuteUsed, usage.DayUsed, StatusText.Iso(usage.MinuteFreesAt), StatusText.Iso(usage.DayFreesAt)),
-        StatusText.Iso(status.LastSuccessAt),
-        status.LastFailureKind).Flatten(), snakeCase);
+    // The catalogue block's fields at the top level, then the fields only /health has.
+    var health = JsonSerializer.SerializeToNode(CatalogueBlock.From(status, now, sweep.Ttl), snakeCase)!.AsObject();
+    health["database_path"] = databasePath;
+    health["budget"] = JsonSerializer.SerializeToNode(new HealthBudget(usage.MinuteUsed, usage.DayUsed, StatusText.Iso(usage.MinuteFreesAt), StatusText.Iso(usage.DayFreesAt)), snakeCase);
+    health["last_success_at"] = StatusText.Iso(status.LastSuccessAt);
+    health["last_failure_kind"] = status.LastFailureKind;
+    return Results.Text(health.ToJsonString(), "application/json");
 });
 
-app.Run();
+await app.StartAsync();
+try { LocalhostOnly.CheckBound(app.Services.GetRequiredService<IServer>()); }
+catch (InvalidOperationException e)
+{
+    app.Logger.LogCritical("{Message}", e.Message);
+    await app.StopAsync();
+    return 1;
+}
+await app.WaitForShutdownAsync();
 return 0;

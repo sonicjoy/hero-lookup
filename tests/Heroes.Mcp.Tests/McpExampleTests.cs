@@ -109,9 +109,51 @@ public class McpExampleTests(SeededDb db) : IClassFixture<SeededDb>
     }
 }
 
-/// <summary>Smoke test on the built server, run as its own process.</summary>
+/// <summary>Tests on the built server, run as its own process.</summary>
 public class McpServerSmokeTests
 {
+    // Clients may check every result, error results included, against the tool's advertised output schema
+    // (the TypeScript SDK's callTool does). So each kind of result the tools return must match it.
+    [Fact]
+    public async Task R3_1_EveryResultKind_MatchesItsAdvertisedOutputSchema()
+    {
+        using var db = new SeededDb();
+        await using var client = await Start(db.DbPath);
+        var schemas = (await client.ListToolsAsync()).ToDictionary(t => t.Name, t => t.ProtocolTool.OutputSchema!.Value);
+        var calls = new (string Tool, Dictionary<string, object?> Args)[]
+        {
+            ("search_heroes", new() { ["query"] = "batman" }),
+            ("search_heroes", new() { ["query"] = "zzzzqq" }),
+            ("search_heroes", new() { ["page"] = 0 }),
+            ("get_hero", new() { ["ids"] = new[] { 70, 346, 999 } }),
+            ("get_hero", new() { ["ids"] = Array.Empty<int>() }),
+        };
+        foreach (var (tool, args) in calls)
+        {
+            var result = await client.CallToolAsync(tool, args);
+            var errors = MiniSchema.Validate(schemas[tool], result.StructuredContent!.Value);
+            Assert.True(errors.Count == 0, $"{tool} {JsonSerializer.Serialize(args)}: {string.Join("; ", errors)}");
+        }
+    }
+
+    [Fact]
+    public async Task R3_1_GetHero_WithoutIds_IsInvalidArgument()
+    {
+        using var db = new SeededDb();
+        await using var client = await Start(db.DbPath);
+        var result = await client.CallToolAsync("get_hero", new Dictionary<string, object?>());
+        Assert.True(result.IsError);
+        Assert.Equal("invalid_argument", result.StructuredContent!.Value.GetProperty("code").GetString());
+    }
+
+    static Task<McpClient> Start(string databasePath) => McpClient.CreateAsync(new StdioClientTransport(new StdioClientTransportOptions
+    {
+        Command = "dotnet",
+        Arguments = [Path.Combine(AppContext.BaseDirectory, "Heroes.Mcp.dll")],
+        EnvironmentVariables = new Dictionary<string, string?> { ["Heroes__DatabasePath"] = databasePath, ["DOTNET_ENVIRONMENT"] = "Testing" },
+        StandardErrorLines = _ => { },
+    }));
+
     [Fact]
     public async Task R3_1_ToolsList_TwoReadOnlyTools_WithTheContractNotes()
     {
