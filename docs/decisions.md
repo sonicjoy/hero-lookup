@@ -15,3 +15,4 @@ Each line: date · the decision · what the agent had proposed.
 *   2026-12-20 · The trading card follows borderless Magic cards in structure (full-bleed art, overlaid name bar, banner type line, corner STR/DUR badge), with the project's own colours and fonts and none of Wizards of the Coast's frames, symbols or marks. · The author sent Magic cards as the reference; the agent kept the trade dress out of a public repo.
 *   2026-12-20 · The card shows the whole image (no cropping) and a compact two-column bio. · The author's screenshot showed the art cropped and the bio too tall.
 *   2026-12-20 · The STR/DUR corner badge is removed from the card; STR and DUR stay in the stats box. · The author said the badge is not needed.
+*   2026-12-20 · The card art is as wide as the name bar and type line, at its own proportions (no height cap, so no letterbox bars). · The author asked for the picture to line up with the blocks above and below it.

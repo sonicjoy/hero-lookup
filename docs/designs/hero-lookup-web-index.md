@@ -98,7 +98,7 @@ One page, `/`, with four optional query parameters:
 `<article class="hero-card" aria-labelledby="hero-name-{id}">`, shaped like a collectible fantasy card (the author's reference: borderless Magic cards). The structure follows that genre: the art below the name bar, a banner type line across the middle, a dark text box below, and a small footer. Colours, fonts and shapes are this project's own: no Magic frame, mana or set symbols, or Wizards of the Coast marks. Top to bottom:
 
 1.  **Name bar:** the name (`id="hero-name-{id}"`) and `#id`.
-2.  **Art box:** the akabab image or the placeholder ("No image available"), the whole picture, never cropped: the card's width at the image's own proportions (capped at about 440 px tall, `object-fit: contain`), below the name bar. The `onerror` fallback is unchanged.
+2.  **Art box:** the akabab image or the placeholder ("No image available"), the whole picture, never cropped: as wide as the name bar and type line, at the image's own proportions, below the name bar. The placeholder keeps the same size, with its top cut off to make room for its caption. The `onerror` fallback is unchanged.
 3.  **Type line:** alignment and publisher as visible text ("good · Marvel Comics"); an unknown part reads "Unknown".
 4.  **Text box:** the full name, then the existing six-entry `<dl>` laid out as two columns of pairs, in this order: Gender, Race, Height, Weight, Eye colour, Hair colour; unknown reads "Unknown". (Unchanged markup, so tests that read the `<dt>` entries keep working.)
 5.  **Stats box:** `<dl class="stats">` with `<abbr title="Intelligence">INT</abbr>`, STR, SPD, DUR, POW, COM. An unknown stat shows "–" followed by visually hidden text "unknown". Never 0.
