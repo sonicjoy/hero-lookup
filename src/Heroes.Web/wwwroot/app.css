@@ -92,7 +92,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 /* The placeholder keeps a hero picture's size (480 x 640, as wide as the img); it is shifted up, so its top is cut
    off and the freed strip at the bottom holds the caption, clear of the type line that overlaps the art box. */
 .hero-card figure { position: relative; width: calc(100% - 1rem); margin: 0 auto; aspect-ratio: 3 / 4; overflow: hidden; }
-.hero-card figure img { width: 100%; height: 100%; object-fit: cover; transform: translateY(-2.8rem); }
+.hero-card .art figure img { width: 100%; height: 100%; object-fit: cover; transform: translateY(-2.8rem); }
 .hero-card figcaption { position: absolute; left: 0; right: 0; bottom: 1.3rem; text-align: center; font-size: .85rem; color: #b9b4a8; }
 
 .hero-card .name-bar {
