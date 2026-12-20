@@ -51,7 +51,7 @@ public sealed class HeroService(IHeroRepository repository)
         return (HeroMapper.NormaliseName(capped), (int)Math.Min((long)(page - 1) * PageSize, int.MaxValue));
     }
 
-    /// <summary>Every stored hero: the squad's pool.</summary>
+    /// <summary>Every stored hero, with <see cref="Hero.RawJson"/> empty: the squad's pool, for reading only.</summary>
     public Task<IReadOnlyList<Hero>> AllAsync(CancellationToken ct = default) => repository.GetAllAsync(ct);
 
     public async Task<HeroLookup> GetAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
