@@ -95,14 +95,15 @@ One page, `/`, with four optional query parameters:
 
 ### The card (`HeroCard`, restyled)
 
-`<article class="hero-card" aria-labelledby="hero-name-{id}">`, top to bottom:
+`<article class="hero-card" aria-labelledby="hero-name-{id}">`, shaped like a collectible fantasy card (the author's reference: borderless Magic cards). The structure follows that genre: full-bleed art with the name bar laid over the top, a banner type line across the middle, a dark text box below, a corner badge, and a small footer. Colours, fonts and shapes are this project's own: no Magic frame, mana or set symbols, or Wizards of the Coast marks. Top to bottom:
 
 1.  **Name bar:** the name (`id="hero-name-{id}"`) and `#id`.
-2.  **Art box:** the akabab image or the placeholder ("No image available"), about 260 px tall, `object-fit: cover`. The `onerror` fallback is unchanged.
+2.  **Art box:** the akabab image or the placeholder ("No image available"), filling the card's width and about 320 px tall, `object-fit: cover`, with the name bar over its top edge. The `onerror` fallback is unchanged.
 3.  **Type line:** alignment and publisher as visible text ("good · Marvel Comics"); an unknown part reads "Unknown".
 4.  **Text box:** the full name, then the existing six-entry `<dl>`, in this order: Gender, Race, Height, Weight, Eye colour, Hair colour; unknown reads "Unknown". (Unchanged markup, so tests that read the `<dt>` entries keep working.)
-5.  **Stats box:** `<dl class="stats">` with `<abbr title="Intelligence">INT</abbr>`, STR, SPD, DUR, POW, COM. An unknown stat shows "–" followed by visually hidden text "unknown". Never 0.
-6.  **Footer:** the existing `.age` line ("Data from … UTC (n days old)") and "Same full name: …", where each alias is a link (see Links).
+5.  **Corner badge:** "STR/DUR" (for example "85/100"), placed like a card's power/toughness box; an unknown side reads "–". The badge repeats two values from the stats box, so it adds no rule.
+6.  **Stats box:** `<dl class="stats">` with `<abbr title="Intelligence">INT</abbr>`, STR, SPD, DUR, POW, COM. An unknown stat shows "–" followed by visually hidden text "unknown". Never 0.
+7.  **Footer:** the existing `.age` line ("Data from … UTC (n days old)") and "Same full name: …", where each alias is a link (see Links).
 *   **Frame colour by alignment** (good, bad, neutral; unknown uses neutral grey). The alignment is always written in the type line too.
 
 ### Styling

@@ -16,6 +16,10 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
     const string NameMatches = "instr(name_norm, $q) > 0";
     const string NameOrder = "name COLLATE NOCASE, name, id";
 
+    // The letter group, shared by the list and the counts so they can't disagree. BETWEEN compares bytes, so only
+    // ASCII a-z is a letter group; a digit, a non-ASCII letter or an empty name_norm falls into '0'.
+    const string LetterGroup = "CASE WHEN substr(name_norm, 1, 1) BETWEEN 'a' AND 'z' THEN substr(name_norm, 1, 1) ELSE '0' END";
+
     const string Upsert = $"""
         INSERT INTO heroes({Columns}) VALUES ($id, $name, $name_norm, $full_name, $full_name_key, $publisher, $alignment,
           $gender, $race, $height_cm, $weight_kg, $eye_colour, $hair_colour, $intelligence, $strength, $speed,
@@ -65,6 +69,34 @@ public sealed class SqliteHeroRepository(SqliteConnectionFactory connections, Sw
         cmd.Parameters.AddWithValue("$limit", limit);
         cmd.Parameters.AddWithValue("$offset", offset);
         return Task.FromResult<(IReadOnlyList<Hero>, int)>((Read(cmd), total));
+    }
+
+    public Task<(IReadOnlyList<Hero> Heroes, int Total)> SearchByLetterAsync(char group, int offset, int limit, CancellationToken ct = default)
+    {
+        var g = group.ToString();
+        using var connection = connections.Open();
+        using var count = connection.CreateCommand();
+        count.CommandText = $"SELECT COUNT(*) FROM heroes WHERE {LetterGroup} = $g;";
+        count.Parameters.AddWithValue("$g", g);
+        var total = Convert.ToInt32(count.ExecuteScalar(), CultureInfo.InvariantCulture);
+
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT {Columns} FROM heroes WHERE {LetterGroup} = $g ORDER BY {NameOrder} LIMIT $limit OFFSET $offset;";
+        cmd.Parameters.AddWithValue("$g", g);
+        cmd.Parameters.AddWithValue("$limit", limit);
+        cmd.Parameters.AddWithValue("$offset", offset);
+        return Task.FromResult<(IReadOnlyList<Hero>, int)>((Read(cmd), total));
+    }
+
+    public Task<IReadOnlyDictionary<char, int>> LetterCountsAsync(CancellationToken ct = default)
+    {
+        using var connection = connections.Open();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT {LetterGroup} AS g, COUNT(*) FROM heroes GROUP BY g;";
+        using var reader = cmd.ExecuteReader();
+        var counts = new Dictionary<char, int>();
+        while (reader.Read()) counts[reader.GetString(0)[0]] = reader.GetInt32(1);
+        return Task.FromResult<IReadOnlyDictionary<char, int>>(counts);
     }
 
     public Task<(IReadOnlyList<Hero> Heroes, int Total, int ExcludedUnknown)> SearchByStatAsync(string normalisedQuery, string stat, int? min, bool sortByStat, int offset, int limit, CancellationToken ct = default)
