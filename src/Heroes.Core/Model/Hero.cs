@@ -20,7 +20,11 @@ public sealed record Hero(
     long FetchedAtMs)
 {
     /// <summary>"Name, Full name, Publisher, #id", with unknown parts left out. Names repeat, so the id is always shown.</summary>
-    public string Label => string.Join(", ", new[] { Name, FullName, Publisher }.Where(p => p is not null)) + $", #{Id}";
+    /// Each part is made one line, so rows stored before the mapper cleaned text can't add lines either.
+    public string Label => string.Join(", ", new[] { Name, FullName, Publisher }.Where(p => p is not null).Select(p => OneLine(p!))) + $", #{Id}";
+
+    /// <summary>Control characters and line or paragraph separators become spaces; the result is trimmed.</summary>
+    public static string OneLine(string text) => new string([.. text.Select(c => char.IsControl(c) || c is '\u2028' or '\u2029' ? ' ' : c)]).Trim();
 }
 
 public sealed record Powerstats(int? Intelligence, int? Strength, int? Speed, int? Durability, int? Power, int? Combat)

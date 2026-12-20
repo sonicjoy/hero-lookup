@@ -33,9 +33,9 @@ builder.Services.AddHeroesSweep(api, sweep);
 if (sweep.Enabled) builder.Services.AddHostedService<SweepWorker>();
 builder.Services.AddRazorComponents();
 // Set in code, not only in appsettings.json: the file is not loaded when the app starts from another folder.
-builder.Services.PostConfigure<HostFilteringOptions>(o => o.AllowedHosts = ["localhost", "127.0.0.1", "[::1]"]);
+builder.Services.PostConfigure<HostFilteringOptions>(o => o.AllowedHosts = LocalhostOnly.Hosts);
 
-var app = builder.Build();
+await using var app = builder.Build();
 
 SchemaInitializer.Initialize(app.Services.GetRequiredService<SqliteConnectionFactory>());
 app.Services.GetRequiredService<SweepStore>().ResetDenied();

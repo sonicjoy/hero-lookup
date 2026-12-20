@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
@@ -11,11 +10,14 @@ namespace Heroes.Web;
 /// </summary>
 public static partial class LocalhostOnly
 {
-    /// <summary>A URL whose host is <c>localhost</c> or a loopback IP. Wildcards (<c>*</c>, <c>+</c>, 0.0.0.0, [::]) are not.</summary>
+    /// <summary>The one list of local hosts: bind addresses are checked against it, and it is the AllowedHosts list.</summary>
+    public static readonly string[] Hosts = ["localhost", "127.0.0.1", "[::1]"];
+
+    /// <summary>A URL whose host is in <see cref="Hosts"/>. Wildcards (<c>*</c>, <c>+</c>, 0.0.0.0, [::]) are not.</summary>
     public static bool IsLocal(string address)
     {
-        var host = Host().Match(address) is { Success: true } m ? m.Groups[1].Value.Trim('[', ']') : address;
-        return host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || (IPAddress.TryParse(host, out var ip) && IPAddress.IsLoopback(ip));
+        var host = Host().Match(address) is { Success: true } m ? m.Groups[1].Value : address;
+        return Hosts.Contains(host, StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>Before start: <c>urls</c>, every <c>Kestrel:Endpoints:*:Url</c>, and <c>HTTP_PORTS</c>/<c>HTTPS_PORTS</c> (which bind every interface).</summary>
@@ -27,7 +29,7 @@ public static partial class LocalhostOnly
             if (endpoint["Url"] is { } url) Require(url);
         foreach (var key in new[] { "HTTP_PORTS", "HTTPS_PORTS" })
             if (!string.IsNullOrWhiteSpace(configuration[key]))
-                throw new InvalidOperationException($"Heroes.Web listens on localhost only; {key} binds every interface. Use urls=http://localhost:<port> instead.");
+                throw new InvalidOperationException($"Heroes.Web listens on localhost only; {key} binds every interface. Unset it and use urls=http://localhost:<port>.");
     }
 
     /// <summary>After start: the addresses the server really bound.</summary>

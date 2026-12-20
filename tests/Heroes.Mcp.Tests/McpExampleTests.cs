@@ -170,6 +170,10 @@ public class McpServerSmokeTests
         {
             var tools = (await client.ListToolsAsync()).ToDictionary(t => t.Name);
             Assert.Equal(["get_hero", "search_heroes"], tools.Keys.Order());
+            var ids = tools["get_hero"].ProtocolTool.InputSchema;
+            Assert.Equal(["ids"], ids.GetProperty("required").EnumerateArray().Select(r => r.GetString()));
+            Assert.Equal(1, ids.GetProperty("properties").GetProperty("ids").GetProperty("minItems").GetInt32());
+            Assert.Equal(10, ids.GetProperty("properties").GetProperty("ids").GetProperty("maxItems").GetInt32());
             foreach (var tool in tools.Values.Select(t => t.ProtocolTool))
             {
                 Assert.True(tool.Annotations?.ReadOnlyHint);

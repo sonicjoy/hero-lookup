@@ -21,6 +21,7 @@ public sealed class HomeRequestTests : IDisposable
             builder.UseSetting("Heroes:DatabasePath", databasePath);
             builder.UseSetting("SuperheroApi:Mode", "Fixtures");
             builder.UseSetting("Sweep:Enabled", "false");
+            builder.UseSetting("AllowedHosts", "*");   // so only the list set in code can refuse a host
         }
     }
 
@@ -51,6 +52,7 @@ public sealed class HomeRequestTests : IDisposable
     [Theory]
     [InlineData("evil.example")]
     [InlineData("192.168.1.10:5125")]
+    [InlineData("127.0.0.2:5125")]
     public async Task R1_6_OtherHostHeaders_AreRefused(string hostHeader) => Assert.Equal(HttpStatusCode.BadRequest, await Get("/", hostHeader));
 
     [Theory]

@@ -41,5 +41,17 @@ foreach (var tool in host.Services.GetServices<McpServerTool>())
             ["anyOf"] = new JsonArray(JsonNode.Parse(result.GetRawText()), JsonNode.Parse(error.GetRawText())),
         });
 
+// ids is optional in the signature only so a missing one reaches the tool's invalid_argument; the schema still
+// tells clients it is required and holds 1 to 10 ids.
+foreach (var tool in host.Services.GetServices<McpServerTool>().Where(t => t.ProtocolTool.Name == "get_hero"))
+{
+    var input = JsonNode.Parse(tool.ProtocolTool.InputSchema.GetRawText())!.AsObject();
+    input["required"] = new JsonArray("ids");
+    var ids = input["properties"]!["ids"]!.AsObject();
+    ids["minItems"] = 1;
+    ids["maxItems"] = HeroTools.MaxIds;
+    tool.ProtocolTool.InputSchema = JsonSerializer.SerializeToElement(input);
+}
+
 host.Services.GetRequiredService<ILogger<HeroTools>>().LogInformation("Heroes MCP reading {DatabasePath} (read-only)", databasePath);
 await host.RunAsync();

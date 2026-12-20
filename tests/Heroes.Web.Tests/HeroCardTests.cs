@@ -101,6 +101,11 @@ public class HeroCardTests
                     Assert.NotEqual(Regex.Replace(summaries[a.Id], @", #\d+$", ""), Regex.Replace(summaries[b.Id], @", #\d+$", ""));
     }
 
+    // Rows written before the mapper cleaned text can still hold line breaks; the label must not.
+    [Fact]
+    public void R3_1_Label_HasNoLineBreak_EvenForOldRows() =>
+        Assert.Equal("Bat man, Bruce  Wayne, DC, #900", (TestHero.Make(900) with { Name = "Bat\nman", FullName = "Bruce\r\nWayne", Publisher = "DC\u2028" }).Label);
+
     [Fact]
     public async Task R2_1_RowSummary_OmitsUnknownParts()
     {

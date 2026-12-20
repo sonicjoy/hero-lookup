@@ -88,7 +88,7 @@ public static partial class HeroMapper
     /// </summary>
     public static string? Text(string? value)
     {
-        var t = value is null ? null : new string([.. value.Select(c => char.IsControl(c) || c is '\u2028' or '\u2029' ? ' ' : c)]).Trim();
+        var t = value is null ? null : Hero.OneLine(value);
         return string.IsNullOrEmpty(t) || t == "-" || t.Equals("null", StringComparison.OrdinalIgnoreCase) ? null : t;
     }
 

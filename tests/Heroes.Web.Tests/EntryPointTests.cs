@@ -79,7 +79,7 @@ public class EntryPointTests
     [Theory]
     [InlineData("http://localhost:5000", true)]
     [InlineData("http://127.0.0.1:5000", true)]
-    [InlineData("http://127.0.0.2:5000", true)]
+    [InlineData("http://127.0.0.2:5000", false)]
     [InlineData("http://[::1]:5000", true)]
     [InlineData("http://0.0.0.0:5000", false)]
     [InlineData("http://[::]:5000", false)]
