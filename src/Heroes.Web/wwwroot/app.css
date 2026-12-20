@@ -89,9 +89,11 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .hero-card .art { position: relative; padding-top: 3rem; min-height: 300px; border-radius: 10px 10px 0 0; overflow: hidden; background: #0d0d0d; }
 /* The whole picture, never cropped: its own proportions, capped in height and letterboxed on the dark card. */
 .hero-card .art img { width: 100%; height: auto; max-height: 440px; object-fit: contain; display: block; }
-.hero-card figure { margin: 0; }
-/* Under the placeholder, in the flow, with room below for the type line that overlaps the art box by 1rem. */
-.hero-card figcaption { padding: .4rem 0 1.6rem; text-align: center; font-size: .85rem; color: #b9b4a8; }
+/* The placeholder keeps a hero picture's size (480 x 640, capped like the img); it is shifted up, so its top is cut
+   off and the freed strip at the bottom holds the caption, clear of the type line that overlaps the art box. */
+.hero-card figure { position: relative; margin: 0 auto; aspect-ratio: 3 / 4; max-height: 440px; overflow: hidden; }
+.hero-card figure img { height: 100%; max-height: none; object-fit: cover; transform: translateY(-2.8rem); }
+.hero-card figcaption { position: absolute; left: 0; right: 0; bottom: 1.3rem; text-align: center; font-size: .85rem; color: #b9b4a8; }
 
 .hero-card .name-bar {
     position: absolute; top: .5rem; left: .5rem; right: .5rem;
