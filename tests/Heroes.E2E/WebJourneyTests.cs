@@ -48,7 +48,7 @@ public class WebJourneyTests
         Assert.False(string.IsNullOrWhiteSpace(card.QuerySelector(".type-line")!.TextContent));
         Assert.Equal(["Gender", "Race", "Height", "Weight", "Eye colour", "Hair colour"], card.QuerySelectorAll("dl:not(.stats) > dt").Select(d => d.TextContent.Trim()));
         Assert.Equal(6, card.QuerySelectorAll(".stats dt").Length);
-        Assert.Matches(@"^Data from \d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2} UTC \(today\)$", card.QuerySelector(".age")!.TextContent.Trim());
+        Assert.Matches(@"^Data from \d{1,2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2} UTC \(under 1 hour old\)$", card.QuerySelector(".age")!.TextContent.Trim());
         Assert.Equal("true", page.QuerySelectorAll("a.hero-row").Single(a => a.TextContent.Contains("#70")).GetAttribute("aria-current"));
         Assert.StartsWith("Catalogue: 732 heroes, updated ", Status(page));
         Assert.Equal(before, host.ApiCalls());

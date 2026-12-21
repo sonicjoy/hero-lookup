@@ -16,3 +16,4 @@ Each line: date · the decision · what the agent had proposed.
 *   2026-12-20 · The card shows the whole image (no cropping) and a compact two-column bio. · The author's screenshot showed the art cropped and the bio too tall.
 *   2026-12-20 · The STR/DUR corner badge is removed from the card; STR and DUR stay in the stats box. · The author said the badge is not needed.
 *   2026-12-20 · The card art is as wide as the name bar and type line, at its own proportions (no height cap, so no letterbox bars). · The author asked for the picture to line up with the blocks above and below it.
+*   2026-12-21 · The age label is elapsed time worded as elapsed ("under 1 hour old", "n hours old", then "n days old"); "today" is gone. · The author saw "updated 20 Dec 2026 20:30 UTC (today)" on 21 Dec: whole elapsed days read as a calendar word beside a printed date. The agent recommended calendar days in UTC with the same words (A); the author chose elapsed wording (C).
