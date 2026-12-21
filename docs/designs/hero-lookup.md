@@ -78,7 +78,7 @@ Each CUJ has one end-to-end (E2E) test, listed in the plan.
 
 | # | Given | When | Then |
 | --- | --- | --- | --- |
-| 1 | The catalogue is complete | A person searches "batman" (amended: then opens #70; see [addendum](hero-lookup-web-index.md)) | Rows start "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". Each card shows the image, the 6 appearance fields ("Unknown" where null) and "Data from … UTC (n days old)". No request is reserved |
+| 1 | The catalogue is complete | A person searches "batman" (amended: then opens #70; see [addendum](hero-lookup-web-index.md)) | Rows start "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". Each card shows the image, the 6 appearance fields ("Unknown" where null) and "Data from … UTC (age)". No request is reserved |
 | 2 | An empty database and a valid token | Web starts | The sweep loads the catalogue at one call every 10 s. The status line reads "Catalogue loading: N of M ids checked", then "Catalogue: K heroes, updated …" |
 | 3 | The budget is spent, or the API is down | A person searches | Results come from the cache as usual, and the status line adds "Updates paused until HH:MM UTC" |
 | 4 | The token is rejected or missing | The sweep tries a call | The sweep stops. The status line says "Live updates are unavailable; showing saved data". `/health` and the MCP `catalogue` block show `updates: denied` |
@@ -172,9 +172,11 @@ The DTOs hold every value as a string. The mapper never throws: a value it can't
 | `stale` | `fetched_at` is older than `Sweep:Ttl` |
 | `sweep_completed_at` | When the last full cycle finished |
 
-**Age wording:**
+**Age wording** (elapsed time since the timestamp, never a calendar word, so it can't contradict the UTC date printed beside it; amended 2026-12-21, see `docs/decisions.md`):
 
-*   "today"
+*   "under 1 hour old" (also for a timestamp in the future, from clock skew)
+*   "1 hour old"
+*   "n hours old" (whole hours, under a day)
 *   "1 day old"
 *   "n days old" (whole days)
 *   "over 7 days old", once a hero is `stale`

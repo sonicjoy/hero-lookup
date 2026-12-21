@@ -74,7 +74,7 @@ One page, `/`, with four optional query parameters:
 ```
 +------------------------------------------------------------------+
 | Hero lookup                       [ Search by name      ] [Search] |
-| Catalogue: 732 heroes, updated … (today).                          |
+| Catalogue: 732 heroes, updated … (age).                            |
 | # A B C D E F G H I J K L M N O P Q R S T U V W X Y Z              |
 +---------------------------------------+--------------------------+
 | A                                     |  +--------------------+  |
@@ -84,7 +84,7 @@ One page, `/`, with four optional query parameters:
 | Abe Sapien, Abraham Sapien, …, #2     |  | Tony Stark         |  |
 | …                                     |  | Gender Male  Race… |  |
 | Page 1 of 1 (59 heroes)               |  | INT 100  STR 85 …  |  |
-|                                       |  | Data from … (today)|  |
+|                                       |  | Data from … (age)  |  |
 +---------------------------------------+--------------------------+
 ```
 
@@ -102,7 +102,7 @@ One page, `/`, with four optional query parameters:
 3.  **Type line:** alignment and publisher as visible text ("good · Marvel Comics"); an unknown part reads "Unknown".
 4.  **Text box:** the full name, then the existing six-entry `<dl>` laid out as two columns of pairs, in this order: Gender, Race, Height, Weight, Eye colour, Hair colour; unknown reads "Unknown". (Unchanged markup, so tests that read the `<dt>` entries keep working.)
 5.  **Stats box:** `<dl class="stats">` with `<abbr title="Intelligence">INT</abbr>`, STR, SPD, DUR, POW, COM. An unknown stat shows "–" followed by visually hidden text "unknown". Never 0.
-6.  **Footer:** the existing `.age` line ("Data from … UTC (n days old)") and "Same full name: …", where each alias is a link (see Links).
+6.  **Footer:** the existing `.age` line ("Data from … UTC (age)") and "Same full name: …", where each alias is a link (see Links).
 *   **Frame colour by alignment** (good, bad, neutral; unknown uses neutral grey). The alignment is always written in the type line too.
 
 ### Styling
@@ -121,7 +121,7 @@ One page, `/`, with four optional query parameters:
 
 | # | Given | When | Then |
 | --- | --- | --- | --- |
-| 1 | The catalogue is complete | A person searches "batman", then opens #70 | The rows include "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". The card shows the image, the type line, the 6 appearance fields ("Unknown" where null), the 6 stats ("–" where null) and "Data from … UTC (n days old)". No request is reserved |
+| 1 | The catalogue is complete | A person searches "batman", then opens #70 | The rows include "Batman, Terry McGinnis, DC Comics, #69" and "Batman, Bruce Wayne, DC Comics, #70". The card shows the image, the type line, the 6 appearance fields ("Unknown" where null), the 6 stats ("–" where null) and "Data from … UTC (age)". No request is reserved |
 
 ## Tests that change
 

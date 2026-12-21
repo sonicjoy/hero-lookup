@@ -42,14 +42,21 @@ public static class StatusText
         return string.Join(" ", parts);
     }
 
-    /// <summary>"today", "1 day old", "n days old" (whole days), or "over 7 days old" once older than the TTL.</summary>
+    /// <summary>
+    /// Elapsed time worded as elapsed, never a calendar word, so it can't contradict the UTC date printed beside it:
+    /// "under 1 hour old" (also for a future timestamp), "1 hour old", "n hours old", "1 day old", "n days old"
+    /// (whole units, rounded down), or "over 7 days old" once older than the TTL.
+    /// </summary>
     public static string Age(DateTimeOffset fetchedAt, DateTimeOffset now, TimeSpan ttl)
     {
         var age = now - fetchedAt;
         if (age > ttl) return $"over {ttl.TotalDays:0} days old";
-        var days = Math.Max(0, (int)Math.Floor(age.TotalDays));
-        return days switch { 0 => "today", 1 => "1 day old", _ => $"{days} days old" };
+        if (age < TimeSpan.FromHours(1)) return "under 1 hour old";
+        if (age < TimeSpan.FromDays(1)) return Count((int)age.TotalHours, "hour");
+        return Count((int)age.TotalDays, "day");
     }
+
+    static string Count(int n, string unit) => n == 1 ? $"1 {unit} old" : $"{n} {unit}s old";
 
     /// <summary>"20 Dec 2026 14:02", in UTC.</summary>
     public static string Date(DateTimeOffset at) => at.ToUniversalTime().ToString("d MMM yyyy HH:mm", CultureInfo.InvariantCulture);
