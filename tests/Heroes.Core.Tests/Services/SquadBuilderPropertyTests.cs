@@ -196,7 +196,8 @@ public class SquadBuilderPropertyTests
 
     // Q7 (proposed): per_stat has exactly the chosen stats, and each best is the max of the members' values; each
     // reason is "{stat} {value}, the squad's best" ("joint best" when another member ties) for the first chosen stat (request order) where the member holds
-    // the squad's best, else "average {n}" with n the member's average rounded to an integer.
+    // the squad's best; else "{stat} {value}" for one chosen stat, or "average {n} across {stats}" with n the member's
+    // average rounded to an integer and {stats} the chosen stats in request order ("a, b and c"), or "all six stats".
     [Fact]
     public void OPT_SQUAD_Q7_PerStatBest_IsTheMembersMax_AndReasonsFollowTheRule() =>
         Cases.Sample(c =>
@@ -219,11 +220,32 @@ public class SquadBuilderPropertyTests
                 }
                 else
                 {
-                    // The spec says "rounded to an integer" without a midpoint rule: accept either way at exactly .5.
-                    var mean = (double)Sum(m.Hero, c.Request) / c.Request.Stats.Count;
+                    var stats = c.Request.Stats;
+                    if (stats.Count == 1)
+                    {
+                        Assert.Equal($"{stats[0]} {m.Hero.Stats[stats[0]]}", m.Reason);
+                        continue;
+                    }
+
+                    var match = System.Text.RegularExpressions.Regex.Match(m.Reason, @"\Aaverage ([0-9]+) across (.+)\z");
+                    Assert.True(match.Success, m.Reason);
+
+                    // Accept either way at exactly .5; the examples pin half away from zero.
+                    var mean = (double)Sum(m.Hero, c.Request) / stats.Count;
                     var accepted = new[] { Math.Round(mean, MidpointRounding.AwayFromZero), Math.Round(mean, MidpointRounding.ToEven) }
-                        .Select(n => $"average {(int)n}").Distinct().ToList();
-                    Assert.Contains(m.Reason, accepted);
+                        .Select(n => $"{(int)n}").Distinct().ToList();
+                    Assert.Contains(match.Groups[1].Value, accepted);
+
+                    var rest = match.Groups[2].Value;
+                    if (stats.Count == Powerstats.Names.Length)
+                        Assert.Equal("all six stats", rest);
+                    else
+                    {
+                        // Taken apart, not rebuilt with a join, so the test doesn't repeat the code's own joining.
+                        var parts = rest.Split(" and ");
+                        Assert.Equal(2, parts.Length);
+                        Assert.Equal(stats, parts[0].Split(", ").Append(parts[1]));
+                    }
                 }
             }
         }, iter: 400, seed: "0Qg7Nq3Xf9Zs");

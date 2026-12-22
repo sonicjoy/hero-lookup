@@ -50,10 +50,16 @@ public static class SquadBuilder
             foreach (var s in stats) best[s] = members.Count == 1 ? Value(pick, s) : Math.Max(best[s], Value(pick, s));
         }
 
-        // "joint best" when another member has the same value for that stat.
-        string Reason(Hero h) => stats.FirstOrDefault(s => Value(h, s) == best[s]) is { } top
-            ? $"{top} {Value(h, top)}, {(members.Any(o => o.Id != h.Id && Value(o, top) == best[top]) ? "joint best" : "the squad's best")}"
-            : $"average {Math.Round((double)Sum(h) / stats.Count, MidpointRounding.AwayFromZero)}";
+        string Reason(Hero h)
+        {
+            // "joint best" when another member has the same value for that stat.
+            if (stats.FirstOrDefault(s => Value(h, s) == best[s]) is { } top)
+                return $"{top} {Value(h, top)}, {(members.Any(o => o.Id != h.Id && Value(o, top) == best[top]) ? "joint best" : "the squad's best")}";
+            // With one chosen stat there is nothing to average.
+            if (stats.Count == 1) return $"{stats[0]} {Value(h, stats[0])}";
+            var across = stats.Count == Powerstats.Names.Length ? "all six stats" : $"{string.Join(", ", stats.SkipLast(1))} and {stats[^1]}";
+            return $"average {Math.Round((double)Sum(h) / stats.Count, MidpointRounding.AwayFromZero)} across {across}";
+        }
 
         var perStat = members.Count == 0 ? new Dictionary<string, StatSummary>() :
             stats.ToDictionary(s => s, s => new StatSummary(best[s], Math.Round(members.Average(h => (double)Value(h, s)), 1, MidpointRounding.AwayFromZero)));

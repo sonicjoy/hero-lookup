@@ -74,7 +74,7 @@ ID prefixes:
 
 ## Critical User Journeys (CUJs)
 
-Each CUJ has one end-to-end (E2E) test, listed in the plan.
+Each CUJ has at least one end-to-end (E2E) test, listed in the plan.
 
 | # | Given | When | Then |
 | --- | --- | --- | --- |
@@ -437,7 +437,7 @@ A step with no invariant to state says so, and why. Test names start with the go
             *   Start with the highest average. Then repeatedly add the hero who raises the score most, with ties going to the higher average and then the lower id.
             *   Once every chosen stat is at its pool best, fill by average.
             *   Skip any hero whose non-null `full_name_key` is already in the squad, and list it.
-        *   **Reasons:** a member gets "{stat} {value}, the squad's best" ("joint best" when another member has the same value), using the first chosen stat, in request order, where it holds the best (a tie counts as holding it). Otherwise it gets "average {n}", rounded half away from zero.
+        *   **Reasons:** a member gets "{stat} {value}, the squad's best" ("joint best" when another member has the same value), using the first chosen stat, in request order, where it holds the best (a tie counts as holding it). Otherwise it gets "average {n} across {stats}", with n rounded half away from zero and the chosen stats in request order ("combat and intelligence"; "combat, intelligence and speed"), or "all six stats" when all six are chosen. With one chosen stat there is nothing to average, so it gets "{stat} {value}" (amended 2026-12-22, see `docs/decisions.md`).
         *   **Settled during the build** (the step was silent): `per_stat.average` is the squad's mean for that stat, to one decimal place; a member's `stats` holds the chosen stats only; stat names, `sort_by` and alignment are lower case and matched exactly; a hero with an unknown chosen stat counts in `left_out_unknown` even if its alignment also differs; `left_out_same_full_name` lists every eligible non-member whose full name a member holds, by id; the text has one line per member, "Label: reason".
         *   **E2E:** CUJ 7.
         *   **Properties:**
@@ -475,7 +475,7 @@ A step with no invariant to state says so, and why. Test names start with the go
     *   Seeded tests set `Sweep:Enabled=false`, unless the row says "stale seed, sweep on".
 *   **Cleanup:** call `SqliteConnection.ClearAllPools()`. The MCP process exits before the folder is deleted.
 
-Besides these 9 E2E tests, the two smoke tests (Web `GET /` in Heroes.E2E, and MCP `tools/list` in Heroes.Mcp.Tests) are counted separately.
+Besides these 10 E2E tests, the two smoke tests (Web `GET /` in Heroes.E2E, and MCP `tools/list` in Heroes.Mcp.Tests) are counted separately.
 
 | CUJ | Test | Step | Setup, then asserts |
 | --- | --- | --- | --- |
@@ -487,6 +487,7 @@ Besides these 9 E2E tests, the two smoke tests (Web `GET /` in Heroes.E2E, and M
 | 5 | `E2E_CUJ5_Agent_ComparesHeights_InOneCall` | 8 | Seed. `get_hero(ids=[346, 149])` (Iron Man and Captain America) returns 198 and 188 cm, `fetched_at` ending in `Z`, and `{id: 732, name: "Ironman"}` in `same_full_name` |
 | 6 | `E2E_CUJ6_Agent_StatQuery_ExcludesUnknowns` | 9 | Seed. `search_heroes(stat="intelligence", min=91)`: every result is at least 91, and `excluded_unknown` > 0 |
 | 7 | `E2E_CUJ7_Agent_Squad_OneFullNameEach` | 9 | Seed. `build_squad(size=4, stats=["speed","intelligence"])`: 4 members whose non-null `full_name_key` values are distinct (checked in the database), a reason for each, and `pool.eligible` > 0 |
+| 7 | `E2E_CUJ7_Agent_Squad_AverageReasonNamesItsStats` | 9 | Seed. The members with no value equal to `per_stat.<stat>.best`: of `build_squad(size=10, stats=["combat","intelligence"])`, exactly #637 "average 97 across combat and intelligence" and #278 "average 95 across combat and intelligence"; of `build_squad(size=4, stats=["combat"])`, exactly three, each "combat 100" |
 | 8 | `E2E_CUJ8_McpAlone_EmptyDb_SaysCatalogueLoading` | 8 | No database file. `search_heroes(query="batman")` returns the `catalogue_loading` error and its message |
 
 ### Reference
@@ -609,7 +610,7 @@ Budget refusal isn't a fault. Tests produce it by seeding `api_calls`.
 
 *   **Build:** `dotnet build`. Warnings are errors, through `Directory.Build.props`.
 *   **Tests:** `dotnet test`, in Fixtures mode; no test touches the live API.
-    *   9 E2E tests: 7 for the floor (CUJ 1–3, 4a, 4b, 5 and 8) and 2 for the extras (CUJ 6 and 7).
+    *   10 E2E tests: 7 for the floor (CUJ 1–3, 4a, 4b, 5 and 8) and 3 for the extras (CUJ 6, and two for CUJ 7).
     *   2 smoke tests.
     *   A cut extra's tests are skipped, not deleted.
 *   **Secrets:** S2 covers logs, exceptions, pages, `/health` and MCP output. The step 10 scan runs before each push.

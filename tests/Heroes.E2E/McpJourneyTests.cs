@@ -89,6 +89,32 @@ public class McpJourneyTests
     }
 
     [Fact]
+    public async Task E2E_CUJ7_Agent_Squad_AverageReasonNamesItsStats()
+    {
+        await using var host = new McpHost();
+        await Seeder.SeedAsync(host.DatabasePath, DateTimeOffset.UtcNow);
+        await host.StartAsync();
+
+        async Task<List<(int Id, string? Reason)>> ReasonsOfMembersWithNoBestValue(int size, string[] stats)
+        {
+            var result = await host.CallAsync("build_squad", new() { ["size"] = size, ["stats"] = stats });
+            Assert.NotEqual(true, result.IsError);
+            var structured = McpHost.Structured(result);
+            var perStat = structured.GetProperty("per_stat");
+            return structured.GetProperty("squad").EnumerateArray()
+                .Where(m => stats.All(s => m.GetProperty("stats").GetProperty(s).GetInt32() != perStat.GetProperty(s).GetProperty("best").GetInt32()))
+                .Select(m => (m.GetProperty("id").GetInt32(), m.GetProperty("reason").GetString())).ToList();
+        }
+
+        Assert.Equal([(637, "average 97 across combat and intelligence"), (278, "average 95 across combat and intelligence")],   // 94.5 rounds up
+            await ReasonsOfMembersWithNoBestValue(10, ["combat", "intelligence"]));
+
+        var single = await ReasonsOfMembersWithNoBestValue(4, ["combat"]);
+        Assert.Equal(3, single.Count);
+        Assert.All(single, m => Assert.Equal("combat 100", m.Reason));
+    }
+
+    [Fact]
     public async Task E2E_CUJ8_McpAlone_EmptyDb_SaysCatalogueLoading()
     {
         await using var host = new McpHost();
