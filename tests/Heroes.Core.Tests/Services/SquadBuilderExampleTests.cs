@@ -24,7 +24,7 @@ public class SquadBuilderExampleTests
     public void OPT_SQUAD_Reasons_NameTheFirstStatTheMemberIsBestAt_ElseTheAverage()
     {
         var reasons = SquadBuilder.Build([A, B, C, D], SpeedThenIntelligence).Members.ToDictionary(m => m.Hero.Id, m => m.Reason);
-        Assert.Equal("average 90", reasons[1]);
+        Assert.Equal("average 90 across speed and intelligence", reasons[1]);
         Assert.Equal("speed 100, the squad's best", reasons[3]);
         Assert.Equal("intelligence 100, the squad's best", reasons[4]);
     }
@@ -34,7 +34,7 @@ public class SquadBuilderExampleTests
     {
         var squad = SquadBuilder.Build([A, B, C, D, H(5, 60, 60)], SpeedThenIntelligence with { Size = 4 });
         Assert.Equal(2, squad.Members[^1].Hero.Id);   // average 82.5 beats 60
-        Assert.Equal("average 83", squad.Members[^1].Reason);   // 82.5 rounds half away from zero
+        Assert.Equal("average 83 across speed and intelligence", squad.Members[^1].Reason);   // 82.5 rounds half away from zero
     }
 
     [Fact]
@@ -91,6 +91,36 @@ public class SquadBuilderExampleTests
         Assert.Equal("speed 100, joint best", reasons[21]);
         Assert.Equal("speed 100, joint best", reasons[22]);
         Assert.Equal("intelligence 100, the squad's best", reasons[23]);
+    }
+
+    [Fact]
+    public void OPT_SQUAD_Reasons_OneStat_GivesTheStatAndValue()
+    {
+        var squad = SquadBuilder.Build([H(31, 70, 50), H(32, 60, 50)], new SquadRequest(2, ["speed"]));
+        Assert.Equal([31, 32], squad.Members.Select(m => m.Hero.Id));
+        Assert.Equal("speed 60", squad.Members[1].Reason);   // one stat: nothing is averaged
+    }
+
+    [Fact]
+    public void OPT_SQUAD_Reasons_AllSixStats_SayAllSixStats()
+    {
+        var strong = TestHeroes.Make(33, "Strong", stats: new Powerstats(80, 80, 80, 80, 80, 80));
+        var weaker = TestHeroes.Make(34, "Weaker", stats: new Powerstats(70, 70, 70, 70, 70, 70));
+        var squad = SquadBuilder.Build([strong, weaker], new SquadRequest(2, Powerstats.Names));
+        Assert.Equal([33, 34], squad.Members.Select(m => m.Hero.Id));
+        Assert.Equal("average 70 across all six stats", squad.Members[1].Reason);
+    }
+
+    [Fact]
+    public void OPT_SQUAD_Reasons_AMemberPickedForABestThenBeaten_NamesTheStatsInRequestOrder()
+    {
+        static Hero Make(int id, int speed, int intelligence, int combat) =>
+            TestHeroes.Make(id, "Hero" + id, stats: new Powerstats(intelligence, 50, speed, 50, 50, combat));
+        var squad = SquadBuilder.Build([Make(41, 60, 60, 100), Make(42, 80, 80, 0), Make(43, 95, 0, 0), Make(44, 0, 95, 0)],
+            new SquadRequest(4, ["speed", "intelligence", "combat"]));
+        // #42 is picked for raising speed and intelligence to 80; #43 and #44 then beat it on both.
+        Assert.Equal([41, 42, 43, 44], squad.Members.Select(m => m.Hero.Id));
+        Assert.Equal("average 53 across speed, intelligence and combat", squad.Members[1].Reason);   // 160 / 3
     }
 
     [Fact]
